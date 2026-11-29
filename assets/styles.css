@@ -2434,7 +2434,8 @@ n8n-demo {
         color: #ea580c;
     }
 
-    .annex-header h1 {
+    .annex-header h1,
+    .annex-header .annex-name {
         margin: 0;
         font-size: 18pt;
         font-weight: 800;

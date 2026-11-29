@@ -5,6 +5,47 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Patrice Vayne · ORIORIS Hub — Consultant Change Management &amp; IA Agentique</title>
     <meta name="description" content="Hub B2B interactif et CV de Patrice Vayne : Change Management, Customer Success, IA agentique, workflows n8n, infrastructure Docker Zero Trust et preuves vérifiées.">
+    <link rel="canonical" href="https://cv.orioris.com/">
+    <meta property="og:type" content="profile">
+    <meta property="og:locale" content="fr_FR">
+    <meta property="og:site_name" content="ORIORIS Hub">
+    <meta property="og:title" content="Patrice Vayne · ORIORIS Hub — Consultant Change Management &amp; IA Agentique">
+    <meta property="og:description" content="Hub B2B interactif et CV de Patrice Vayne : Change Management, Customer Success, IA agentique, workflows n8n, infrastructure Docker Zero Trust et preuves vérifiées.">
+    <meta property="og:url" content="https://cv.orioris.com/">
+    <meta property="og:image" content="https://cv.orioris.com/banniere_orioris.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Patrice Vayne · ORIORIS Hub — Consultant Change Management &amp; IA Agentique">
+    <meta name="twitter:description" content="Hub B2B interactif et CV de Patrice Vayne : Change Management, Customer Success, IA agentique, workflows n8n, infrastructure Docker Zero Trust et preuves vérifiées.">
+    <meta name="twitter:image" content="https://cv.orioris.com/banniere_orioris.jpg">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "ProfilePage",
+      "url": "https://cv.orioris.com/",
+      "mainEntity": {
+        "@type": "Person",
+        "name": "Patrice Vayne",
+        "url": "https://cv.orioris.com/",
+        "image": "https://cv.orioris.com/photo.webp",
+        "jobTitle": "Consultant Change Management & IA Agentique",
+        "sameAs": [
+          "https://linkedin.com/in/patrice-vayne",
+          "https://git.orioris.com/",
+          "https://github.com/ORIORIS-FR",
+          "https://orioris.com/"
+        ],
+        "knowsAbout": [
+          "Change Management",
+          "Customer Success",
+          "IA agentique",
+          "n8n",
+          "Docker",
+          "RAG",
+          "Obsidian"
+        ]
+      }
+    }
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
@@ -89,7 +130,7 @@
                 <aside class="cv-aside">
                     <input type="file" id="photo-upload" accept="image/*" hidden>
                     <div class="photo-frame" role="button" tabindex="0" title="Importer une photo locale">
-                        <img src="photo.jpg" id="profile-img" alt="Patrice Vayne">
+                        <img src="photo.webp" id="profile-img" alt="Patrice Vayne" decoding="async" fetchpriority="high">
                         <div class="photo-overlay" aria-hidden="true"><i class="fas fa-camera"></i></div>
                     </div>
 
@@ -136,6 +177,14 @@
                             <div>
                                 <strong>Projet ORIORIS</strong>
                                 <span>Architecture Web Complète</span>
+                            </div>
+                        </a>
+
+                        <a href="https://orioris.com/labo-ia/" target="_blank" rel="noopener noreferrer" data-cv-event="click_labo_ia" data-cv-target="labo-ia" class="cv-eco-link">
+                            <i class="fas fa-robot" aria-hidden="true"></i>
+                            <div>
+                                <strong>Labo IA &amp; Workflows n8n</strong>
+                                <span>Guides MCP, Turnstile &amp; RAG</span>
                             </div>
                         </a>
                     </div>
@@ -306,7 +355,7 @@
         <header class="annex-header">
             <div>
                 <p class="annex-kicker">ANNEXE TECHNIQUE &amp; PREUVES VÉRIFIÉES</p>
-                <h1>Patrice Vayne</h1>
+                <p class="annex-name">Patrice Vayne</p>
                 <p class="annex-role">Consultant Change Management · Customer Success · IA Agentique &amp; Automatisation</p>
             </div>
             <div class="annex-meta">
@@ -350,7 +399,7 @@
     <aside id="ai-panel" class="chat-widget no-print" aria-label="Assistant ORIORIS" aria-hidden="true">
         <div class="chat-header">
             <div class="chat-brand">
-                <img src="logo-ia-github.png" alt="Assistant ORIORIS" class="chat-avatar">
+                <img src="logo-ia-github.webp" alt="Assistant ORIORIS" class="chat-avatar" loading="lazy" decoding="async">
                 <div class="chat-title-group">
                     <strong>Assistant ORIORIS</strong>
                     <span>Copilote de visite · RAG CV</span>
@@ -388,7 +437,7 @@
     </aside>
 
     <button type="button" id="ia-toggle-btn" class="ia-fab no-print" aria-label="Ouvrir l'Assistant ORIORIS">
-        <img src="logo-ia-github.png" alt="Assistant CV ORIORIS">
+        <img src="logo-ia-github.webp" alt="Assistant CV ORIORIS" loading="lazy" decoding="async">
         <span id="ia-status-dot" class="ia-status-dot status-ok" title="IA Opérationnelle"></span>
         <span class="ia-fab-tooltip">Poser une question sur mon parcours</span>
     </button>
