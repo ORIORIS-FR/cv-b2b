@@ -1,605 +1,402 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-color-mode="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CV Orioris - Master Edition</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <title>Patrice Vayne · ORIORIS Hub — Consultant Change Management &amp; IA Agentique</title>
+    <meta name="description" content="Hub B2B interactif et CV de Patrice Vayne : Change Management, Customer Success, IA agentique, workflows n8n, infrastructure Docker Zero Trust et preuves vérifiées.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
-    <!-- Moteur Markdown & Style GitHub -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/github-markdown-css/5.5.0/github-markdown.min.css">
+    <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+
+    <!-- ================= BARRE DE NAVIGATION STICKY DU HUB ================= -->
+    <header id="hub-header" class="hub-nav no-print">
+        <div class="hub-nav-inner">
+            <a href="#cv" class="hub-brand" aria-label="Retour au CV A4">
+                <span class="hub-brand-mark" aria-hidden="true">O</span>
+                <span class="hub-brand-text">
+                    <strong>Patrice Vayne</strong>
+                    <small>cv.orioris.com</small>
+                </span>
+            </a>
+
+            <nav class="hub-tabs" aria-label="Navigation des vues du hub">
+                <button type="button" class="hub-tab is-active" data-nav-view="cv" aria-current="page">
+                    <i class="fas fa-id-card" aria-hidden="true"></i>
+                    <span>CV A4</span>
+                </button>
+                <button type="button" class="hub-tab" data-nav-view="badges">
+                    <i class="fas fa-award" aria-hidden="true"></i>
+                    <span>Badges</span>
+                </button>
+                <button type="button" class="hub-tab" data-nav-view="workflows">
+                    <i class="fas fa-project-diagram" aria-hidden="true"></i>
+                    <span>Workflows n8n</span>
+                </button>
+                <button type="button" class="hub-tab" data-nav-view="bunker">
+                    <i class="fas fa-shield-alt" aria-hidden="true"></i>
+                    <span>Bunker & Cas</span>
+                </button>
+                <button type="button" class="hub-tab" data-nav-view="applis">
+                    <i class="fas fa-cubes" aria-hidden="true"></i>
+                    <span>Applis & ORIORIS</span>
+                </button>
+            </nav>
+
+            <div class="hub-actions">
+                <button type="button" id="color-mode-btn" class="hub-btn hub-btn-ghost" title="Basculer le mode clair / sombre" aria-label="Basculer le mode clair / sombre">
+                    <i class="fas fa-moon" aria-hidden="true"></i>
+                    <span class="hub-btn-label">Sombre</span>
+                </button>
+                <button type="button" id="btn-print-cv" class="hub-btn hub-btn-secondary">
+                    <i class="fas fa-file-pdf" aria-hidden="true"></i>
+                    <span>PDF CV</span>
+                </button>
+                <button type="button" id="btn-print-annex" class="hub-btn hub-btn-secondary">
+                    <i class="fas fa-qrcode" aria-hidden="true"></i>
+                    <span>PDF Badges + QR</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ================= SCÈNE DES 5 VUES DU HUB ================= -->
+    <div class="hub-stage">
+
+        <!-- VUE 1 : CV A4 -->
+        <section id="view-cv" class="hub-view is-active" data-view="cv">
+            <div id="cv-toolbar" class="cv-toolbar no-print">
+                <div class="cv-toolbar-group">
+                    <span class="cv-toolbar-label">Mise en page A4 :</span>
+                    <button type="button" class="cv-theme-btn is-active" data-cv-theme="modern" title="Thème Moderne (2 colonnes)">Moderne</button>
+                    <button type="button" class="cv-theme-btn" data-cv-theme="classic" title="Thème ATS Standard (1 colonne)">ATS</button>
+                    <button type="button" class="cv-theme-btn" data-cv-theme="impact" title="Thème Impact (Sidebar à droite)">Impact</button>
+                </div>
+                <div class="cv-toolbar-group">
+                    <button type="button" id="btn-toggle-edit" class="cv-tool-btn">
+                        <i class="fas fa-pen" aria-hidden="true"></i>
+                        <span id="edit-txt">Édition: OFF</span>
+                    </button>
+                </div>
+            </div>
+
+            <div id="app-container" class="theme-modern">
+                <aside class="cv-aside">
+                    <input type="file" id="photo-upload" accept="image/*" hidden>
+                    <div class="photo-frame" role="button" tabindex="0" title="Importer une photo locale">
+                        <img src="photo.jpg" id="profile-img" alt="Patrice Vayne">
+                        <div class="photo-overlay" aria-hidden="true"><i class="fas fa-camera"></i></div>
+                    </div>
+
+                    <div class="cv-contact-list">
+                        <div class="editable cv-contact-item" contenteditable="false">
+                            <i class="fas fa-map-marker-alt" aria-hidden="true"></i>
+                            <span>Brive-la-Gaillarde (19)</span>
+                        </div>
+                        <div class="editable cv-contact-item" contenteditable="false">
+                            <i class="fas fa-phone" aria-hidden="true"></i>
+                            <span>07 52 07 46 92</span>
+                        </div>
+                        <div class="editable cv-contact-item" contenteditable="false">
+                            <i class="fas fa-envelope" aria-hidden="true"></i>
+                            <span>patrice.vayne@gmail.com</span>
+                        </div>
+                        <div class="editable cv-contact-item" contenteditable="false">
+                            <i class="fab fa-linkedin" aria-hidden="true"></i>
+                            <a href="https://linkedin.com/in/patrice-vayne" target="_blank" rel="noopener noreferrer">linkedin.com/in/patrice-vayne</a>
+                        </div>
+                    </div>
+
+                    <div class="cv-aside-section">
+                        <h2 class="cv-aside-title">Écosystème Technique</h2>
+
+                        <button type="button" id="nav-badges-shortcut" data-nav-view="badges" class="cv-eco-link cv-eco-btn">
+                            <i class="fas fa-award" aria-hidden="true"></i>
+                            <div>
+                                <strong>Badges &amp; Preuves vérifiées</strong>
+                                <span>n8n · Google Skills · OpenAI · GitHub</span>
+                            </div>
+                        </button>
+
+                        <a href="https://git.orioris.com" target="_blank" rel="noopener noreferrer" data-cv-event="click_git" data-cv-target="git" class="cv-eco-link">
+                            <i class="fab fa-github" aria-hidden="true"></i>
+                            <div>
+                                <strong>Dépôts GitHub</strong>
+                                <span>Infrastructure &amp; Code</span>
+                            </div>
+                        </a>
+
+                        <a href="https://orioris.com" target="_blank" rel="noopener noreferrer" data-cv-event="click_orioris" data-cv-target="orioris" class="cv-eco-link">
+                            <i class="fas fa-project-diagram" aria-hidden="true"></i>
+                            <div>
+                                <strong>Projet ORIORIS</strong>
+                                <span>Architecture Web Complète</span>
+                            </div>
+                        </a>
+                    </div>
+
+                    <div class="cv-aside-section">
+                        <h2 class="cv-aside-title">Performance Hub</h2>
+
+                        <a href="https://drive.google.com/drive/folders/1cxoLwXPXy0IUmi6_1hh8_lcT-3sQ7GhV?usp=drive_link" target="_blank" rel="noopener noreferrer" data-cv-event="click_preuves" data-cv-target="preuves" class="proof-badge">
+                            <i class="fas fa-chart-line" aria-hidden="true"></i>
+                            <div>
+                                <strong>Dossier Preuves &amp; Chiffres</strong>
+                                <span>Rapports d'activité certifiés</span>
+                            </div>
+                        </a>
+
+                        <a href="https://drive.google.com/drive/folders/1U8E8ZASnV2SxmWwi70ShFICYZ5ow3jlQ?usp=drive_link" target="_blank" rel="noopener noreferrer" data-cv-event="click_preuves" data-cv-target="archives" class="proof-badge">
+                            <i class="fas fa-ruler-combined" aria-hidden="true"></i>
+                            <div>
+                                <strong>Archives Techniques &amp; 3D</strong>
+                                <span>Rendus Arthur Bonnet / Nova</span>
+                            </div>
+                        </a>
+
+                        <a href="AssessFirst.pdf" target="_blank" rel="noopener noreferrer" data-cv-event="click_preuves" data-cv-target="assessfirst" class="proof-badge">
+                            <i class="fas fa-file-alt" aria-hidden="true"></i>
+                            <div>
+                                <strong>Rapport AssessFirst (PDF)</strong>
+                                <span>Évaluation comportementale &amp; potentiel</span>
+                            </div>
+                        </a>
+                    </div>
+
+                    <div class="cv-aside-section cv-skills-section">
+                        <h2 class="cv-aside-title cv-aside-title-border">Compétences</h2>
+
+                        <div class="cv-skill-block">
+                            <strong class="cv-skill-heading editable" contenteditable="false">Change Management &amp; Sales</strong>
+                            <div class="cv-skill-text editable" contenteditable="false">Adoption Digitale, Intégration SaaS, Négociation Complexe, Gestion de comptes (600+)</div>
+                        </div>
+
+                        <div class="cv-skill-block">
+                            <strong class="cv-skill-heading editable" contenteditable="false">Écosystèmes &amp; Outils IA</strong>
+                            <div class="cv-skill-text editable" contenteditable="false">Google Workspace (Gemini), Microsoft 365 (Copilot), Salesforce, GitHub, VS Code / Claude Code</div>
+                        </div>
+                    </div>
+                </aside>
+
+                <main class="cv-main">
+                    <header class="cv-header">
+                        <h1 class="cv-name editable" contenteditable="false">Patrice Vayne</h1>
+                        <div class="cv-role editable" contenteditable="false">CONSULTANT CHANGE MANAGEMENT / IA AGENTIQUE</div>
+                        <div class="cv-tagline editable" contenteditable="false">Adoption Digitale | Customer Success | Déploiement SaaS | Acculturation IA</div>
+                    </header>
+
+                    <div class="cv-bio editable" contenteditable="false">
+                        Professionnel confirmé du développement commercial B2B, doté d'une double expertise : une maîtrise technique métier (design, agencement, conception) et le déploiement de solutions logicielles complexes (SaaS, CAO, CRM). Spécialiste de la gestion de comptes et de l'adoption utilisateur, j'intègre les outils de productivité modernes (IA agentique, systèmes de gestion des connaissances) pour optimiser l'efficacité opérationnelle et la croissance des revenus.
+                    </div>
+
+                    <div class="section-title">Expériences &amp; Réalisations</div>
+
+                    <div class="cv-exp-item">
+                        <div class="cv-exp-head">
+                            <span class="editable" contenteditable="false">Projets &amp; Intégration IA <span class="cv-accent">| Écosystème ORIORIS</span></span>
+                            <span class="cv-exp-date editable" contenteditable="false">2025 – 2026</span>
+                        </div>
+                        <ul class="cv-exp-list editable" contenteditable="false">
+                            <li>Déploiement d'une stack Docker auto-hébergée Zero Trust (Cloudflare Tunnel, Tailscale, PostgreSQL, routage LiteLLM).</li>
+                            <li>Conception de workflows et systèmes multi-agents sous n8n avec RAG local (Qdrant, Ollama, protocoles MCP / ACP).</li>
+                            <li>Certifications obtenues : n8n Foundations Pathway &amp; N8N103 (20/20), Google Skills (ADK, multi-agents, MCP), OpenAI &amp; GitHub Skills.</li>
+                            <li class="cv-parallel-line"><em>Activité parallèle : missions d'intérim en bâtiment (2025–2026).</em></li>
+                        </ul>
+                    </div>
+
+                    <div class="cv-exp-item">
+                        <div class="cv-exp-head">
+                            <span class="editable" contenteditable="false">Conseiller Commercial <span class="cv-accent">| Compusoft Group</span></span>
+                            <span class="cv-exp-date editable" contenteditable="false">2016 – 2022</span>
+                        </div>
+                        <ul class="cv-exp-list editable" contenteditable="false">
+                            <li>Pilotage d'un portefeuille de 600+ comptes B2B stratégiques (Ouest).</li>
+                            <li>Réalisation d'une croissance de 10-20% / an sur objectifs.</li>
+                            <li>Expertise en intégration et formation CAO/CRM/Cloud.</li>
+                            <li>Optimisation du feedback terrain via Salesforce.</li>
+                        </ul>
+                    </div>
+
+                    <div class="cv-exp-item">
+                        <div class="cv-exp-head">
+                            <span class="editable" contenteditable="false">Commercial &amp; Formateur <span class="cv-accent">| 2020 Inc.</span></span>
+                            <span class="cv-exp-date editable" contenteditable="false">2010 – 2015</span>
+                        </div>
+                        <ul class="cv-exp-list editable" contenteditable="false">
+                            <li>Vente et déploiement de solutions logicielles CAO/DAO/CRM.</li>
+                            <li>Formation et accompagnement à l'adoption pour l'optimisation.</li>
+                            <li>Structuration des usages clients et conduite du changement.</li>
+                        </ul>
+                    </div>
+
+                    <div class="cv-exp-item">
+                        <div class="cv-exp-head">
+                            <span class="editable" contenteditable="false">Associé Gérant <span class="cv-accent">| Nova Cuisines</span></span>
+                            <span class="cv-exp-date editable" contenteditable="false">2009 – 2015</span>
+                        </div>
+                        <ul class="cv-exp-list editable" contenteditable="false">
+                            <li>Création et pilotage d'un centre de profit spécialisé en agencement.</li>
+                            <li>Conception 3D technique et coordination de chantiers complexes.</li>
+                        </ul>
+                    </div>
+
+                    <div class="section-title">Formation</div>
+                    <div class="cv-edu-grid">
+                        <div class="editable" contenteditable="false"><strong>AFPIA Grand Ouest (2000)</strong><br>Vendeur-agenceur cuisines/SDB</div>
+                        <div class="editable" contenteditable="false"><strong>CCI Brive (1998)</strong><br>Commerce / Force de vente</div>
+                    </div>
+
+                    <div class="section-title">Stack Technique &amp; Infrastructure</div>
+                    <div class="cv-stack-list editable" contenteditable="false">
+                        <div class="cv-stack-row">
+                            <span class="cv-stack-label">Architecture &amp; Sécurité :</span>
+                            <span>Docker, Tailscale (Zero Trust), Cloudflare, PostgreSQL, Redis</span>
+                        </div>
+                        <div class="cv-stack-row">
+                            <span class="cv-stack-label">IA &amp; Bases Vectorielles :</span>
+                            <span>LiteLLM, Ollama, Qdrant (Vector DB), Protocoles MCP / ACP</span>
+                        </div>
+                        <div class="cv-stack-row">
+                            <span class="cv-stack-label">Orchestration &amp; Dev :</span>
+                            <span>n8n, LangGraph, CrewAI, Python, JSON, JS, HTML, CSS</span>
+                        </div>
+                        <div class="cv-stack-row">
+                            <span class="cv-stack-label">Knowledge Management :</span>
+                            <span>Obsidian (PKM), RAG local, Dozzle &amp; Analyse de Logs</span>
+                        </div>
+                    </div>
+
+                    <div class="section-title">Langues</div>
+                    <div class="cv-languages editable" contenteditable="false">
+                        🇫🇷 Français (Natif) &nbsp;|&nbsp; 🇬🇧 Anglais (Opérationnel &amp; Technique)
+                    </div>
+                </main>
+            </div>
+        </section>
+
+        <!-- VUE 2 : BADGES & PREUVES -->
+        <section id="view-badges" class="hub-view" data-view="badges" hidden>
+            <div id="badges-root" class="view-shell"></div>
+        </section>
+
+        <!-- VUE 3 : WORKFLOWS N8N -->
+        <section id="view-workflows" class="hub-view" data-view="workflows" hidden>
+            <div id="workflows-root" class="view-shell"></div>
+        </section>
+
+        <!-- VUE 4 : BUNKER DOCKER & ÉTUDES DE CAS -->
+        <section id="view-bunker" class="hub-view" data-view="bunker" hidden>
+            <div id="bunker-root" class="view-shell"></div>
+        </section>
+
+        <!-- VUE 5 : APPLIS & CONSTELLATION ORIORIS -->
+        <section id="view-applis" class="hub-view" data-view="applis" hidden>
+            <div id="applis-root" class="view-shell"></div>
+        </section>
+
+    </div>
+
+    <!-- ================= ANNEXE PDF 1 PAGE (BADGES + QR) ================= -->
+    <section id="pdf-annex" class="pdf-annex" aria-label="Annexe Badges et Preuves vérifiées">
+        <header class="annex-header">
+            <div>
+                <p class="annex-kicker">ANNEXE TECHNIQUE &amp; PREUVES VÉRIFIÉES</p>
+                <h1>Patrice Vayne</h1>
+                <p class="annex-role">Consultant Change Management · Customer Success · IA Agentique &amp; Automatisation</p>
+            </div>
+            <div class="annex-meta">
+                <span>Brive-la-Gaillarde (19)</span>
+                <span>07 52 07 46 92</span>
+                <span>patrice.vayne@gmail.com</span>
+                <span>linkedin.com/in/patrice-vayne</span>
+            </div>
+        </header>
+
+        <div class="annex-body">
+            <div class="annex-col-main">
+                <div class="annex-block">
+                    <h2>Certifications, Parcours &amp; Badges clés</h2>
+                    <div id="annex-badges-summary" class="annex-badges-summary"></div>
+                </div>
+
+                <div class="annex-block">
+                    <h2>Profils publics &amp; Portefeuilles vérifiables</h2>
+                    <ul id="annex-profiles-list" class="annex-profiles-list"></ul>
+                </div>
+            </div>
+
+            <aside class="annex-col-qr">
+                <div class="annex-qr-box">
+                    <div id="annex-qr-container" class="annex-qr-container"></div>
+                    <p class="annex-qr-title">Accès direct au Hub &amp; Copilote IA</p>
+                    <p id="annex-url-label" class="annex-url-label">https://cv.orioris.com/</p>
+                    <p class="annex-qr-note">Scannez pour consulter les workflows n8n interactifs, l'architecture Docker Zero Trust et les preuves d'exécution.</p>
+                </div>
+            </aside>
+        </div>
+
+        <footer class="annex-footer">
+            <span>Document généré depuis le Hub ORIORIS · Preuves publiques vérifiables en ligne</span>
+            <span>cv.orioris.com · git.orioris.com · orioris.com</span>
+        </footer>
+    </section>
+
+    <!-- ================= WIDGET COPILOTE IA PERSISTANT ================= -->
+    <aside id="ai-panel" class="chat-widget no-print" aria-label="Assistant ORIORIS" aria-hidden="true">
+        <div class="chat-header">
+            <div class="chat-brand">
+                <img src="logo-ia-github.png" alt="Assistant ORIORIS" class="chat-avatar">
+                <div class="chat-title-group">
+                    <strong>Assistant ORIORIS</strong>
+                    <span>Copilote de visite · RAG CV</span>
+                </div>
+            </div>
+            <div class="chat-header-actions">
+                <button type="button" id="ai-hood-btn" class="chat-icon-btn" title="Sous le capot : statut et architecture IA" aria-label="Afficher ou masquer Sous le capot" aria-expanded="false">
+                    <i class="fas fa-cogs" aria-hidden="true"></i>
+                </button>
+                <button type="button" id="ai-expand-btn" class="chat-icon-btn" title="Agrandir / réduire le tiroir" aria-label="Agrandir ou réduire le tiroir">
+                    <i class="fas fa-expand-alt" aria-hidden="true"></i>
+                </button>
+                <button type="button" id="ai-close-btn" class="chat-icon-btn" title="Fermer l'assistant" aria-label="Fermer l'assistant">
+                    <i class="fas fa-times" aria-hidden="true"></i>
+                </button>
+            </div>
+        </div>
+
+        <div id="chat-hood-panel" class="chat-hood-panel" hidden></div>
+
+        <div id="chat-messages" class="chat-messages">
+            <div class="chat-msg bot markdown-body">
+                Bonjour. Je réponds à vos questions sur le parcours, les réalisations, les certifications et l'architecture ORIORIS de Patrice Vayne à partir des documents vérifiés. Que souhaitez-vous savoir ?
+            </div>
+        </div>
+
+        <div id="chat-suggestions" class="chat-suggestions" aria-label="Questions suggérées selon la vue"></div>
+
+        <div class="chat-input-bar">
+            <input type="text" id="ai-input" maxlength="200" placeholder="Votre question (200 car. max)..." autocomplete="off">
+            <button type="button" id="ai-send-btn" aria-label="Envoyer">
+                <i class="fas fa-paper-plane" aria-hidden="true"></i>
+            </button>
+        </div>
+    </aside>
+
+    <button type="button" id="ia-toggle-btn" class="ia-fab no-print" aria-label="Ouvrir l'Assistant ORIORIS">
+        <img src="logo-ia-github.png" alt="Assistant CV ORIORIS">
+        <span id="ia-status-dot" class="ia-status-dot status-ok" title="IA Opérationnelle"></span>
+        <span class="ia-fab-tooltip">Poser une question sur mon parcours</span>
+    </button>
+
+    <!-- ================= SCRIPTS EN FIN DE BODY ================= -->
     <script src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
-
-    <style>
-        :root {
-            --primary: #2c3e50;
-            --secondary: #34495e;
-            --accent: #e67e22;
-            --bg-body: #555;
-            --bg-paper: #ffffff;
-            --photo-border-color: #e67e22;
-            --sidebar-width: 30%;
-        }
-
-        /* --- CONFIGURATION D'IMPRESSION --- */
-        @media print {
-            @page { margin: 0mm; size: A4; }
-            html, body { 
-                margin: 0 !important; padding: 0 !important; background: white !important; 
-                -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;
-            }
-            .no-print { display: none !important; }
-            
-            #app-container { 
-                box-shadow: none !important; margin: 0 !important; 
-                width: 210mm !important; height: 297mm !important; 
-                overflow: hidden !important;
-                -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;
-            }
-            
-            .theme-modern aside {
-                padding: 20px 15px !important;
-                height: 100% !important; position: absolute; top: 0; bottom: 0; left: 0;
-                background-color: #2c3e50 !important; color: white !important;
-            }
-            
-            .theme-modern main { 
-                margin-left: 30% !important; 
-                padding: 20px 25px !important;
-                background-color: white !important; 
-            }
-
-            header.mb-8 { margin-bottom: 15px !important; padding-bottom: 10px !important; }
-            .mb-5 { margin-bottom: 10px !important; } 
-            .mb-6 { margin-bottom: 15px !important; }
-            .section-title { margin: 15px 0 10px 0 !important; }
-            
-            .photo-frame {
-                width: 130px !important; height: 173px !important;
-                border-radius: 8px !important; margin-bottom: 10px !important;
-            }
-            .print-hidden { display: none !important; }
-        }
-
-        body {
-            background-color: var(--bg-body); font-family: 'Inter', sans-serif;
-            display: flex; justify-content: center; min-height: 100vh; padding: 40px 0; transition: background 0.3s;
-        }
-
-        #app-container {
-            width: 210mm; min-height: 297mm; background: var(--bg-paper);
-            box-shadow: 0 10px 30px rgba(0,0,0,0.3); position: relative; display: flex;
-        }
-
-        /* --- THEME 1: MODERNE (BLEU) --- */
-        .theme-modern { flex-direction: row; font-family: 'Inter', sans-serif; }
-        .theme-modern aside { 
-            width: var(--sidebar-width); background: var(--primary); color: white; padding: 40px 25px; 
-            flex-shrink: 0; display: flex; flex-direction: column; justify-content: flex-start;
-        }
-        .theme-modern main { flex-grow: 1; padding: 40px 40px; background: white; }
-
-        /* --- THEME 2: ATS STANDARD (ZÉRO DOUBLON) --- */
-        .theme-classic { flex-direction: column; font-family: 'Roboto', sans-serif; background: white; }
-        .theme-classic main { width: 100%; padding: 40px 50px 10px 50px; background: white; order: 1; }
-        .theme-classic aside { width: 100%; background: #f8f9fa; padding: 20px 50px; order: 2; display: flex; flex-wrap: wrap; gap: 20px; border-top: 2px solid #ddd; }
-        .theme-classic aside > div { flex: 1 1 200px; margin-top: 0 !important; }
-        .theme-classic .photo-frame { display: none !important; }
-
-        /* --- THEME 3: IMPACT (BLANC) --- */
-        .theme-impact { flex-direction: row-reverse; font-family: 'Inter', sans-serif; background: white; }
-        .theme-impact aside { width: var(--sidebar-width); background: #f4f4f4; padding: 40px 25px; border-left: 5px solid var(--accent); flex-shrink: 0; display: flex; flex-direction: column; justify-content: flex-start; }
-        .theme-impact main { flex-grow: 1; padding: 40px 40px; background: white; }
-        .theme-impact .photo-frame { border-color: #333; }
-
-        /* --- OVERRIDES COULEURS POUR THÈMES CLAIRS (ATS & IMPACT) --- */
-        .theme-classic aside, .theme-impact aside { color: #333 !important; }
-        .theme-classic aside .text-white, .theme-impact aside .text-white { color: #333 !important; }
-        .theme-classic aside .text-gray-300, .theme-impact aside .text-gray-300 { color: #666 !important; }
-        .theme-classic aside .border-white\/20, .theme-impact aside .border-white\/20 { border-color: #ccc !important; }
-
-        /* --- UI ELEMENTS COMMUUNS --- */
-        .section-title { 
-            font-weight: 800; text-transform: uppercase; color: var(--primary); 
-            border-bottom: 2px solid #eee; padding-bottom: 5px; margin: 25px 0 15px 0; 
-            letter-spacing: 1px; font-size: 1.1rem;
-        }
-        .section-title::before {
-            content: ''; display: inline-block; width: 6px; height: 6px; 
-            background-color: var(--accent); margin-right: 8px; vertical-align: middle; border-radius: 50%;
-        }
-        
-        .editable[contenteditable="true"]:hover { background: rgba(255, 255, 0, 0.1); cursor: text; outline: 1px dashed #ccc; }
-        .editable[contenteditable="true"]:focus { background: white; color: black; outline: 2px solid var(--accent); }
-        
-        .photo-frame {
-            width: 160px !important; aspect-ratio: 3 / 4 !important; border-radius: 12px !important; 
-            overflow: hidden !important; background: transparent; cursor: pointer; 
-            border: 4px solid var(--photo-border-color); margin: 0 auto 20px auto; 
-            position: relative; box-shadow: 0 4px 15px rgba(0,0,0,0.1); flex-shrink: 0 !important; display: block;
-        }
-        .photo-frame img { width: 100% !important; height: 100% !important; object-fit: cover !important; object-position: center top !important; display: block !important; margin: 0 !important; padding: 0 !important; }
-        .photo-frame:hover .photo-overlay { opacity: 1; }
-        ul.list-disc li::marker { color: var(--accent); }
-
-        .proof-badge {
-            display: flex; align-items: center; gap: 10px; padding: 8px 12px;
-            background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);
-            border-radius: 6px; margin-bottom: 8px; cursor: pointer; transition: all 0.2s;
-            text-decoration: none; color: inherit; font-size: 0.85rem;
-        }
-        .proof-badge:hover { background: rgba(255,255,255,0.2); transform: translateX(3px); border-color: var(--accent); }
-        .proof-badge i { color: var(--accent); font-size: 1.1em; }
-        .proof-badge strong { display: block; font-size: 0.9em; }
-        .proof-badge span { font-size: 0.8em; opacity: 0.8; }
-        
-        .theme-classic .proof-badge, .theme-impact .proof-badge { background: white; border: 1px solid #ddd; color: #333; }
-        .theme-classic .proof-badge:hover, .theme-impact .proof-badge:hover { background: #f0f0f0; border-color: var(--accent); }
-
-        /* --- TOOLBAR DISCRÈTE --- */
-        .toolbar { 
-            position: fixed; top: 20px; right: 0px; background: white; padding: 15px; 
-            border-radius: 8px 0 0 8px; box-shadow: -4px 4px 20px rgba(0,0,0,0.15); 
-            z-index: 999; width: 220px; transform: translateX(190px); 
-            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); opacity: 0.7;
-        }
-        .toolbar:hover { transform: translateX(0); opacity: 1; }
-        .btn { padding: 8px; border-radius: 4px; font-weight: 600; cursor: pointer; text-align: left; width: 100%; margin-bottom: 5px; display: flex; align-items: center; gap: 8px; font-size: 0.9rem; }
-        .btn-primary { background: var(--primary); color: white; }
-        .btn-secondary { background: #eee; color: #333; }
-        .theme-dot { width: 30px; height: 30px; border-radius: 50%; cursor: pointer; border: 2px solid #ddd; display: inline-block; margin-right: 5px; }
-
-        /* --- WIDGET IA --- */
-        .chat-widget { 
-            position: fixed; bottom: 20px; right: 20px; width: 350px; background: white; 
-            border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.25); 
-            display: none; flex-direction: column; z-index: 1000; overflow: hidden; border: 1px solid #ddd;
-        }
-        .status-ok { background-color: #22c55e !important; }
-        .status-busy { background-color: #eab308 !important; animation: pulse 1.5s infinite; }
-        .status-off { background-color: #ef4444 !important; }
-        @keyframes pulse { 0% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.2); opacity: 0.7; } 100% { transform: scale(1); opacity: 1; } }
-        
-        .markdown-body { background-color: transparent !important; font-family: inherit !important; font-size: inherit !important; color: inherit !important; }
-        .markdown-body p { margin-bottom: 0.5em !important; }
-        .markdown-body ul { list-style-type: disc !important; padding-left: 1.5em !important; }
-        .markdown-body pre { background-color: #f6f8fa !important; border-radius: 6px; padding: 10px; }
-        .markdown-body code { font-size: 0.85em; background-color: rgba(175, 184, 193, 0.2); padding: 0.2em 0.4em; border-radius: 6px; }
-        .chat-msg.user { align-self: flex-end; max-width: 90%; background: #2c3e50; color: white; padding: 10px 12px; border-radius: 10px 10px 0 10px; white-space: pre-wrap; overflow-wrap: anywhere; }
-        .answer-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-        .answer-link { display: inline-flex; align-items: center; gap: 6px; padding: 6px 9px; border: 1px solid #e67e22; border-radius: 6px; color: #9a4b10; text-decoration: none; font-weight: 600; font-size: 0.8rem; }
-        .answer-link:hover { background: #fff7ed; }
-    </style>
-</head>
-<body class="bg-gray-600">
-
-    <div class="toolbar no-print">
-        <div class="flex items-center gap-3 mb-4 text-primary">
-            <i class="fas fa-cog fa-spin-slow"></i>
-            <h3 class="text-xs font-bold uppercase tracking-wider">Configuration</h3>
-        </div>
-        <div class="space-y-4">
-            <div>
-                <div class="theme-dot" style="background:#2c3e50" onclick="setTheme('modern')" title="Moderne"></div>
-                <div class="theme-dot" style="background:#fff" onclick="setTheme('classic')" title="ATS"></div>
-                <div class="theme-dot" style="background:#f4f4f4" onclick="setTheme('impact')" title="Impact"></div>
-            </div>
-            <button class="btn btn-secondary" onclick="toggleEdit()">
-                <i class="fas fa-pen text-xs"></i> <span id="edit-txt">Édition: OFF</span>
-            </button>
-            <button class="btn btn-primary" onclick="window.print()">
-                <i class="fas fa-file-pdf"></i> PDF Pro
-            </button>
-            <div class="pt-2 border-t border-gray-100">
-                <label class="text-[10px] font-bold text-gray-400 uppercase">Status Infrastructure</label>
-                <select onchange="updateIAStatus(this.value)" class="w-full text-xs mt-1 p-1 border rounded cursor-pointer bg-gray-50">
-                    <option value="ok">🟢 IA Opérationnelle</option>
-                    <option value="busy">🟡 Maintenance LiteLLM</option>
-                    <option value="off">🔴 Hors-ligne</option>
-                </select>
-            </div>
-        </div>
-    </div>
-      
-    <div id="app-container" class="theme-modern">
-        
-        <!-- ================= LA SOURCE DE VÉRITÉ UNIQUE ================= -->
-        
-        <aside>
-            <input type="file" id="photo-upload" style="display:none" accept="image/*" onchange="loadPhoto(this)">
-            <div class="photo-frame" onclick="document.getElementById('photo-upload').click()">
-                <img src="photo.jpg" id="profile-img">
-                <div class="photo-overlay"><i class="fas fa-camera"></i></div>
-            </div>
-
-            <div class="space-y-3 text-sm mt-4">
-                <div class="editable" contenteditable="true"><i class="fas fa-map-marker-alt w-6 text-center text-accent"></i> Brive-la-Gaillarde (19)</div>
-                <div class="editable" contenteditable="true"><i class="fas fa-phone w-6 text-center text-accent"></i> 07 52 07 46 92</div>
-                <div class="editable" contenteditable="true"><i class="fas fa-envelope w-6 text-center text-accent"></i> patrice.vayne@gmail.com</div>
-                <div class="editable" contenteditable="true">
-                    <i class="fab fa-linkedin w-6 text-center text-accent"></i> 
-                    <a href="https://linkedin.com/in/patrice-vayne" target="_blank" class="hover:text-accent">linkedin.com/in/patrice-vayne</a>
-                </div>        
-            </div>
-
-            <div class="mt-6 pt-4 border-t border-white/20">
-                <h2 class="font-bold text-accent uppercase pb-2 mb-2 text-xs">Écosystème Technique 🚀</h2>
-                
-                <a href="https://cv.orioris.com" target="_blank" rel="noopener noreferrer" data-cv-event="click_orioris" data-cv-target="cv" style="text-decoration: none;" class="flex items-center gap-3 mb-3 text-white hover:text-accent transition-colors">
-                    <i class="fas fa-terminal text-accent w-5 text-center text-lg"></i>
-                    <div class="leading-tight">
-                        <strong class="block text-sm">Hub Principal</strong>
-                        <span class="text-xs text-gray-300">cv.orioris.com</span>
-                    </div>
-                </a>
-
-                <a href="https://git.orioris.com" target="_blank" rel="noopener noreferrer" data-cv-event="click_git" data-cv-target="git" style="text-decoration: none;" class="flex items-center gap-3 mb-3 text-white hover:text-accent transition-colors">
-                    <i class="fab fa-github text-accent w-5 text-center text-lg"></i>
-                    <div class="leading-tight">
-                        <strong class="block text-sm">Dépôts GitHub</strong>
-                        <span class="text-xs text-gray-300">Infrastructure & Code</span>
-                    </div>
-                </a>
-
-                <a href="https://orioris.com" target="_blank" rel="noopener noreferrer" data-cv-event="click_orioris" data-cv-target="orioris" style="text-decoration: none;" class="flex items-center gap-3 text-white hover:text-accent transition-colors">
-                    <i class="fas fa-project-diagram text-accent w-5 text-center text-lg"></i>
-                    <div class="leading-tight">
-                        <strong class="block text-sm">Projet Orioris</strong>
-                        <span class="text-xs text-gray-300">Architecture Web Complète</span>
-                    </div>
-                </a>
-            </div>
-
-            <div class="mt-8 pt-4 border-t border-white/20">
-                <h2 class="font-bold text-accent uppercase pb-2 mb-2 text-xs">Performance Hub 🚀</h2>
-                
-                <a href="https://drive.google.com/drive/folders/1cxoLwXPXy0IUmi6_1hh8_lcT-3sQ7GhV?usp=drive_link" target="_blank" rel="noopener noreferrer" data-cv-event="click_preuves" data-cv-target="preuves" class="proof-badge group">
-                    <i class="fas fa-chart-line group-hover:scale-110 transition-transform"></i>
-                    <div>
-                        <strong>Dossier Preuves & Chiffres</strong>
-                        <span>Rapports d'activité certifiés</span>
-                    </div>
-                </a>
-
-                <a href="https://drive.google.com/drive/folders/1U8E8ZASnV2SxmWwi70ShFICYZ5ow3jlQ?usp=drive_link" target="_blank" rel="noopener noreferrer" data-cv-event="click_preuves" data-cv-target="archives" class="proof-badge group">
-                    <i class="fas fa-ruler-combined group-hover:scale-110 transition-transform"></i>
-                    <div>
-                        <strong>Archives Techniques & 3D</strong>
-                        <span>Rendus Arthur Bonnet / Nova</span>
-                    </div>
-                </a>
-            </div>
-
-            <div class="mt-6">
-                <h2 class="font-bold text-accent uppercase border-b border-white/20 pb-1 mb-3">Compétences</h2>
-                
-                <div class="mb-4">
-                    <strong class="text-accent editable" contenteditable="true">Change Management & Sales</strong>
-                    <div class="text-sm editable mt-1" contenteditable="true">Adoption Digitale, Intégration SaaS, Négociation Complexe, Gestion de comptes (600+)</div>
-                </div>
-                
-                <div class="mb-4">
-                    <strong class="text-accent editable" contenteditable="true">Écosystèmes & Outils IA</strong>
-                    <div class="text-sm editable mt-1" contenteditable="true">
-                        Google Workspace (Gemini), Microsoft 365 (Copilot), Salesforce, GitHub, VS Code / Claude Code
-                    </div>
-                </div>
-            </div>            
-        </aside>
-
-        <main>
-            <header class="mb-8 border-b-2 border-primary pb-4">
-                <h1 class="font-bold text-primary uppercase editable" contenteditable="true">Patrice Vayne</h1>
-                <div class="text-xl font-bold text-accent uppercase tracking-widest editable" contenteditable="true">CONSULTANT CHANGE MANAGEMENT / IA AGENTIQUE</div>
-                <div class="text-gray-500 italic mt-2 text-sm editable" contenteditable="true">Adoption Digitale | Customer Success | Déploiement SaaS | Acculturation IA</div>
-            </header>
-
-            <div class="text-sm text-justify mb-6 leading-relaxed editable" contenteditable="true">
-                Professionnel confirmé du développement commercial B2B, doté d'une double expertise : une maîtrise technique métier (design, agencement, conception) et le déploiement de solutions logicielles complexes (SaaS, CAO, CRM). Spécialiste de la gestion de comptes et de l'adoption utilisateur, j'intègre les outils de productivité modernes (IA agentique, systèmes de gestion des connaissances) pour optimiser l'efficacité opérationnelle et la croissance des revenus.
-            </div>
-
-            <div class="section-title">Expériences Professionnelles</div>
-            
-            <div class="mb-5">
-                <div class="flex justify-between font-bold text-lg">
-                    <span class="editable" contenteditable="true">Conseiller Commercial <span class="text-accent">| Compusoft Group</span></span>
-                    <span class="text-sm text-gray-500 italic font-normal editable" contenteditable="true">2016 – 2022</span>
-                </div>
-                <ul class="list-disc ml-5 text-sm space-y-1 mt-1 editable" contenteditable="true">
-                    <li>Pilotage d'un portefeuille de 600+ comptes B2B stratégiques (Ouest).</li>
-                    <li>Réalisation d'une croissance de 10-20% / an sur objectifs.</li>
-                    <li>Expertise en intégration et formation CAO/CRM/Cloud.</li>
-                    <li>Optimisation du feedback terrain via Salesforce.</li>
-                </ul>
-            </div>
-
-            <div class="mb-5">
-                <div class="flex justify-between font-bold text-lg">
-                    <span class="editable" contenteditable="true">Commercial & Formateur <span class="text-accent">| 2020 Inc.</span></span>
-                    <span class="text-sm text-gray-500 italic font-normal editable" contenteditable="true">2010 – 2015</span>
-                </div>
-                <ul class="list-disc ml-5 text-sm space-y-1 mt-1 editable" contenteditable="true">
-                    <li>Vente et déploiement de solutions logicielles CAO/DAO/CRM.</li>
-                    <li>Formation et accompagnement à l'adoption pour l'optimisation.</li>
-                    <li>Structuration des usages clients et conduite du changement.</li>
-                </ul>
-            </div>
-
-             <div class="mb-5">
-                <div class="flex justify-between font-bold text-lg">
-                    <span class="editable" contenteditable="true">Associé Gérant <span class="text-accent">| Nova Cuisines</span></span>
-                    <span class="text-sm text-gray-500 italic font-normal editable" contenteditable="true">2009 – 2015</span>
-                </div>
-                <ul class="list-disc ml-5 text-sm space-y-1 mt-1 editable" contenteditable="true">
-                    <li>Création et pilotage d'un centre de profit spécialisé en agencement.</li>
-                    <li>Conception 3D technique et coordination de chantiers complexes.</li>
-                </ul>
-            </div>
-
-            <div class="section-title">Formation</div>
-            <div class="grid grid-cols-2 gap-4 text-sm">
-                <div class="editable" contenteditable="true"><strong>AFPIA Grand Ouest (2000)</strong><br>Vendeur-agenceur cuisines/SDB</div>
-                <div class="editable" contenteditable="true"><strong>CCI Brive (1998)</strong><br>Commerce / Force de vente</div>
-            </div>
-
-            <div class="section-title">Stack Technique & Infrastructure</div>
-            <div class="text-sm editable" style="line-height: 1.6;" contenteditable="true">
-                <div style="display: flex; margin-bottom: 4px;">
-                    <span style="min-width: 170px; font-weight: bold;">Architecture & Sécurité :</span>
-                    <span>Docker, Tailscale (Zero Trust), Cloudflare, PostgreSQL, Redis</span>
-                </div>
-                <div style="display: flex; margin-bottom: 4px;">
-                    <span style="min-width: 170px; font-weight: bold;">IA & Bases Vectorielles :</span>
-                    <span>LiteLLM, Ollama, Qdrant (Vector DB), Protocoles MCP / ACP</span>
-                </div>
-                <div style="display: flex; margin-bottom: 4px;">
-                    <span style="min-width: 170px; font-weight: bold;">Orchestration & Dev :</span>
-                    <span>n8n, LangGraph, CrewAI, Python, JSON, JS, HTML, CSS</span>
-                </div>
-                <div style="display: flex;">
-                    <span style="min-width: 170px; font-weight: bold;">Knowledge Management :</span>
-                    <span>Obsidian (PKM), RAG local, Analyse de Logs</span>
-                </div>
-            </div>
-
-            <div class="section-title">Langues</div>
-            <div class="text-sm editable" contenteditable="true">
-                🇫🇷 Français (Natif) &nbsp;|&nbsp; 🇬🇧 Anglais (Opérationnel & Technique)
-            </div>
-        </main>
-    </div>
-
-    <!-- ================= WIDGET IA BUNKÉRISÉ ================= -->
-    <div class="chat-widget no-print fixed bottom-24 right-6 w-80 bg-white border border-gray-200 rounded-xl shadow-2xl flex-col z-[1000] overflow-hidden" id="ai-panel" style="display: none;">
-        <div class="bg-gray-800 text-white px-4 py-3 flex justify-between items-center">
-            <span class="font-semibold text-sm flex items-center">
-                <img src="logo-ia-github.png" class="w-6 h-6 inline-block rounded-full mr-2 border border-gray-500">
-                Système ORIORIS
-            </span>
-            <button onclick="toggleChat()" class="text-gray-400 hover:text-white transition-colors">
-                <i class="fas fa-times"></i>
-            </button>
-        </div>
-        
-        <div class="p-4 h-64 overflow-y-auto bg-gray-50 text-sm flex flex-col gap-3" id="chat-messages">
-            <div class="bg-white border border-gray-200 p-3 rounded-lg rounded-tl-none shadow-sm text-gray-800">
-                Bonjour. Je peux répondre à vos questions sur le parcours, les projets et les compétences de Patrice Vayne à partir des documents disponibles. Que souhaitez-vous savoir ?
-            </div>
-        </div>
-        
-        <div class="p-3 border-t border-gray-200 bg-white flex gap-2 items-center">
-            <input type="text" id="ai-input" maxlength="200" class="flex-1 border border-gray-300 px-3 py-2 rounded-lg text-sm focus:outline-none focus:border-accent" placeholder="Votre question..." onkeypress="handleKeyPress(event)">
-            <button onclick="askBot()" class="bg-[#2c3e50] hover:bg-[#e67e22] text-white w-10 h-10 rounded-lg transition-colors flex items-center justify-center shadow-md">
-               <i class="fas fa-paper-plane"></i>
-            </button>
-        </div>
-    </div>
-
-    <script>
-        const CHAT_ENDPOINT = 'https://n8n.orioris.com/webhook/question-cv-patrice';
-        const EVENT_ENDPOINT = 'https://n8n.orioris.com/webhook/cv-event';
-        const LINK_TOKEN_PATTERN = /\[\[LINK:(cv|git|orioris|preuves|archives|assessfirst)\]\]/gi;
-        const ANSWER_LINKS = Object.freeze({
-            cv: { label: 'CV interactif', href: 'https://cv.orioris.com', event: 'click_orioris' },
-            git: { label: 'Dépôts GitHub', href: 'https://git.orioris.com', event: 'click_git' },
-            orioris: { label: 'Projet ORIORIS', href: 'https://orioris.com', event: 'click_orioris' },
-            preuves: { label: 'Preuves & chiffres', href: 'https://drive.google.com/drive/folders/1cxoLwXPXy0IUmi6_1hh8_lcT-3sQ7GhV?usp=drive_link', event: 'click_preuves' },
-            archives: { label: 'Archives techniques & 3D', href: 'https://drive.google.com/drive/folders/1U8E8ZASnV2SxmWwi70ShFICYZ5ow3jlQ?usp=drive_link', event: 'click_preuves' },
-            assessfirst: { label: 'Rapport AssessFirst (PDF)', href: 'https://cv.orioris.com/AssessFirst.pdf', event: 'click_preuves' }
-        });
-
-        const urlParams = new URLSearchParams(window.location.search);
-        const cleanCampaignValue = (value) => (value || '').trim().slice(0, 80);
-        const cvCampaign = Object.freeze({
-            source: cleanCampaignValue(urlParams.get('source') || urlParams.get('src')),
-            company: cleanCampaignValue(urlParams.get('company'))
-        });
-
-        function getOrCreateSessionId() {
-            const storageKey = 'orioris-cv-session-id';
-            try {
-                const existing = sessionStorage.getItem(storageKey);
-                if (existing) return existing;
-                const created = typeof crypto.randomUUID === 'function'
-                    ? crypto.randomUUID()
-                    : `cv-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
-                sessionStorage.setItem(storageKey, created);
-                return created;
-            } catch (_) {
-                return `cv-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
-            }
-        }
-
-        const cvSessionId = getOrCreateSessionId();
-
-        function trackEvent(event, details = {}) {
-            const payload = JSON.stringify({
-                event,
-                sessionId: cvSessionId,
-                source: cvCampaign.source,
-                company: cvCampaign.company,
-                page: window.location.pathname,
-                ...details
-            });
-
-            try {
-                if (navigator.sendBeacon && navigator.sendBeacon(EVENT_ENDPOINT, new Blob([payload], { type: 'application/json' }))) return;
-                fetch(EVENT_ENDPOINT, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: payload,
-                    keepalive: true,
-                    credentials: 'omit'
-                }).catch(() => {});
-            } catch (_) {
-                // L'analytics ne doit jamais gêner l'utilisation du CV.
-            }
-        }
-
-        function appendUserMessage(text) {
-            const message = document.createElement('div');
-            message.className = 'chat-msg user';
-            message.textContent = text;
-            document.getElementById('chat-messages').appendChild(message);
-        }
-
-        function appendBotMessage(markdown, linkKeys = []) {
-            const chat = document.getElementById('chat-messages');
-            const message = document.createElement('div');
-            message.className = 'bg-white border border-gray-200 p-3 rounded-lg rounded-tl-none shadow-sm text-gray-800 markdown-body';
-            const safeHtml = DOMPurify.sanitize(marked.parse(markdown), {
-                USE_PROFILES: { html: true },
-                FORBID_TAGS: ['a', 'script', 'style', 'svg', 'math', 'iframe', 'object', 'embed', 'form', 'input', 'button'],
-                FORBID_ATTR: ['style']
-            });
-            message.innerHTML = safeHtml;
-
-            const uniqueKeys = [...new Set(linkKeys)].filter((key) => ANSWER_LINKS[key]).slice(0, 2);
-            if (uniqueKeys.length) {
-                const links = document.createElement('div');
-                links.className = 'answer-links';
-                uniqueKeys.forEach((key) => {
-                    const config = ANSWER_LINKS[key];
-                    const anchor = document.createElement('a');
-                    anchor.className = 'answer-link';
-                    anchor.href = config.href;
-                    anchor.target = '_blank';
-                    anchor.rel = 'noopener noreferrer';
-                    anchor.textContent = config.label;
-                    anchor.addEventListener('click', () => trackEvent(config.event, { target: key }));
-                    links.appendChild(anchor);
-                });
-                message.appendChild(links);
-            }
-            chat.appendChild(message);
-        }
-
-        function parseAgentOutput(rawValue) {
-            const raw = typeof rawValue === 'string' ? rawValue : '';
-            const linkKeys = [];
-            const answer = raw.replace(LINK_TOKEN_PATTERN, (_, key) => {
-                linkKeys.push(key.toLowerCase());
-                return '';
-            }).trim();
-            return { answer: answer || 'Je ne dispose pas encore d’une réponse exploitable.', linkKeys };
-        }
-        function setTheme(name) {
-            const container = document.getElementById('app-container');
-            container.className = 'theme-' + name;
-        }
-
-        function loadPhoto(input) {
-            if (input.files && input.files[0]) {
-                let reader = new FileReader();
-                reader.onload = function(e) {
-                    document.getElementById('profile-img').src = e.target.result;
-                    document.getElementById('profile-img').style.display = 'block';
-                };
-                reader.readAsDataURL(input.files[0]);
-            }
-        }
-
-        let editMode = false;    
-        document.addEventListener('DOMContentLoaded', () => {
-            document.querySelectorAll('.editable').forEach(el => { el.contentEditable = false; });
-            const txt = document.getElementById('edit-txt');
-            if (txt) txt.innerText = "Édition: OFF";
-            document.querySelectorAll('[data-cv-event]').forEach((link) => {
-                link.addEventListener('click', () => trackEvent(link.dataset.cvEvent, { target: link.dataset.cvTarget || '' }));
-            });
-            trackEvent('page_view');
-        });
-        function toggleEdit() {
-            editMode = !editMode;
-            document.querySelectorAll('[contenteditable]').forEach(el => el.contentEditable = editMode);
-            document.getElementById('edit-txt').innerText = editMode ? "Édition: ON" : "Édition: OFF";
-        }
-        
-        function updateIAStatus(status) {
-            const dot = document.getElementById('ia-status-dot');
-            if(!dot) return;
-            dot.className = "absolute -top-1 -right-1 w-4 h-4 border-2 border-white rounded-full";
-            if (status === 'ok') { dot.classList.add('status-ok'); dot.title = "IA Active (Gemini)"; } 
-            else if (status === 'busy') { dot.classList.add('status-busy'); dot.title = "Connexion LiteLLM / Réflexion..."; } 
-            else { dot.classList.add('status-off'); dot.title = "IA en Maintenance / Erreur"; }
-        }    
-        
-        function toggleChat() {
-            const p = document.getElementById('ai-panel');
-            const willOpen = p.style.display !== 'flex';
-            p.style.display = willOpen ? 'flex' : 'none';
-            if (willOpen && !p.dataset.openTracked) {
-                p.dataset.openTracked = 'true';
-                trackEvent('chat_open');
-            }
-        }
-        
-        function handleKeyPress(e) { if(e.key === 'Enter') askBot(); }
-
-        async function askBot() {
-            const input = document.getElementById('ai-input');
-            const text = input.value.trim();
-            if(!text) return;
-            updateIAStatus('busy');
-            const chat = document.getElementById('chat-messages');
-            appendUserMessage(text);
-            trackEvent('question', { questionLength: text.length });
-            input.value = '';
-            try {
-                const response = await fetch(CHAT_ENDPOINT, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        question: text,
-                        sessionId: cvSessionId,
-                        source: cvCampaign.source,
-                        company: cvCampaign.company
-                    }),
-                    credentials: 'omit'
-                });
-                const data = await response.json().catch(() => ({}));
-                if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
-                const parsed = parseAgentOutput(data.output || data.text || 'Message reçu par le système.');
-                appendBotMessage(parsed.answer, parsed.linkKeys);
-                updateIAStatus('ok');
-            } catch(e) {
-                console.error("Erreur Bunker :", e);
-                appendBotMessage('Le service de réponse est momentanément indisponible. Vous pouvez réessayer dans quelques instants.');
-                updateIAStatus('off');
-            }
-            chat.scrollTop = chat.scrollHeight;
-        }
-    </script>
-
-    <button id="ia-toggle-btn" class="fixed bottom-6 right-6 w-14 h-14 bg-[#1a1a1a] border-2 border-accent rounded-full shadow-lg z-[1001] flex items-center justify-center hover:scale-105 transition-transform no-print group" onclick="toggleChat()">
-        <img src="logo-ia-github.png" alt="Assistant CV ORIORIS" class="w-full h-full object-cover rounded-full p-1">
-        <span id="ia-status-dot" class="absolute -top-1 -right-1 w-4 h-4 bg-green-500 border-2 border-white rounded-full"></span>
-        <span class="absolute bottom-16 right-0 w-max bg-gray-800 text-white text-xs px-3 py-1.5 rounded opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none shadow-md border border-gray-600">
-            Poser une question sur mon parcours
-        </span>
-    </button>
+    <script src="assets/qr.js"></script>
+    <script src="assets/app.js"></script>
 </body>
 </html>
-

@@ -1,0 +1,130 @@
+{
+  "updatedAt": "2026-11-29",
+  "repoUrl": "https://github.com/ORIORIS-FR/orioris-infra-docker",
+  "composePublicPath": "infra/docker-compose.public.yml",
+  "principles": [
+    "Zéro port entrant ouvert sur internet : toute exposition passe par un tunnel sortant ciblé sur des routes précises.",
+    "Séparation stricte entre l'interface publique statique (GitHub Pages), les webhooks publics filtrés et l'administration réservée au maillage Zero Trust.",
+    "Moindre privilège réseau : les bases de données (Qdrant, PostgreSQL, Redis) et passerelles LLM ne sont jamais exposées publiquement.",
+    "Résilience et souveraineté hybride : routage unifié LiteLLM avec fallbacks automatiques et repli possible vers l'inférence locale Ollama.",
+    "Zéro secret dans les dépôts publics : les exports n8n et fichiers JSON publiés sont expurgés de tout credential, clé API ou identifiant interne."
+  ],
+  "layers": [
+    {
+      "id": "zero-trust",
+      "title": "Zero Trust & Exposition Sélective",
+      "color": "#0284c7",
+      "summary": "Cloisonnement réseau entre le trafic visiteur public limité aux webhooks autorisés et le plan d'administration chiffré.",
+      "services": [
+        {
+          "name": "Cloudflare Tunnel (cloudflared)",
+          "role": "Publication sortante sécurisée des seuls endpoints webhook autorisés pour le hub CV, sans ouverture de port entrant.",
+          "exposure": "Exposition sélective HTTPS"
+        },
+        {
+          "name": "Tailscale Mesh VPN",
+          "role": "Plan de contrôle et d'administration privé chiffré entre postes et conteneurs autorisés.",
+          "exposure": "Privé Zero Trust uniquement"
+        },
+        {
+          "name": "Contrôle CORS & Origine",
+          "role": "Restriction stricte des requêtes navigateur vers les webhooks à l'origine canonique cv.orioris.com.",
+          "exposure": "Frontière applicative"
+        },
+        {
+          "name": "Cloudflare Turnstile & Honeypot",
+          "role": "Vérification anti-bot des formulaires publics (ex. distribution NeuroKit V2) avant tout traitement ou consommation de quota.",
+          "exposure": "Bouclier anti-bot"
+        }
+      ],
+      "aiPrompt": "Comment l'architecture Zero Trust sépare-t-elle Cloudflare Tunnel et Tailscale dans le Bunker ORIORIS ?"
+    },
+    {
+      "id": "orchestration-ai",
+      "title": "Orchestration & Routage IA",
+      "color": "#ea580c",
+      "summary": "Exécution des workflows métier et routage intelligent des modèles pour absorber les limites de débit et garantir la continuité de service.",
+      "services": [
+        {
+          "name": "n8n (Moteur d'automatisation)",
+          "role": "Exécution des agents RAG, validation des requêtes webhooks, rate-limiting par session et télémétrie.",
+          "exposure": "Webhooks filtrés / Admin privée"
+        },
+        {
+          "name": "LiteLLM Gateway",
+          "role": "Passerelle OpenAI-compatible unifiant l'alias bunker-agent, la rotation de clés et les bascules anti-429.",
+          "exposure": "Réseau interne Docker"
+        },
+        {
+          "name": "Ollama (Embeddings & Inférence locale)",
+          "role": "Calcul local des vecteurs nomic-embed-text pour Qdrant et capacité de repli d'inférence souveraine.",
+          "exposure": "Réseau interne Docker"
+        },
+        {
+          "name": "SearXNG (Méta-moteur privé)",
+          "role": "Recherche web anonyme auto-hébergée, utilisée en premier palier gratuit de la cascade de veille du sous-agent Recherche Web.",
+          "exposure": "Réseau interne Docker"
+        }
+      ],
+      "aiPrompt": "Quel rôle joue LiteLLM devant n8n et Ollama dans l'infrastructure Bunker ?"
+    },
+    {
+      "id": "data-memory",
+      "title": "Données, Mémoire & RAG",
+      "color": "#059669",
+      "summary": "Persistance structurée et recherche vectorielle cloisonnée par collection afin d'isoler le corpus public des données privées.",
+      "services": [
+        {
+          "name": "Qdrant (Vector Database)",
+          "role": "Stockage et recherche sémantique sur la collection publique dédiée RAG_CV, séparée des collections privées.",
+          "exposure": "Réseau interne Docker"
+        },
+        {
+          "name": "PostgreSQL",
+          "role": "Base relationnelle de persistance pour les workflows, métadonnées applicatives et journaux structurés.",
+          "exposure": "Réseau interne Docker"
+        },
+        {
+          "name": "Redis",
+          "role": "Mémoire cache rapide et coordination d'état en mémoire pour les services internes.",
+          "exposure": "Réseau interne Docker"
+        }
+      ],
+      "aiPrompt": "Comment la collection Qdrant RAG_CV est-elle isolée du reste de la mémoire privée ?"
+    },
+    {
+      "id": "agents-ops",
+      "title": "Agents Veille, Dozzle & Observabilité",
+      "color": "#7c3aed",
+      "summary": "Exécution des conteneurs d'agents autonomes (Bobby / Squad Forum), lecture des logs en temps réel via Dozzle & Docker Desktop et sauvegardes chiffrées.",
+      "services": [
+        {
+          "name": "Agent Veille (Bobby / LangGraph & Squad / CrewAI)",
+          "role": "Conteneur d'agents autonomes de veille et de diagnostic, relié à un broker Docker isolé (bobby_docker_broker sur réseau interne sans sortie directe).",
+          "exposure": "Réseau interne Docker"
+        },
+        {
+          "name": "Dozzle & Docker Desktop",
+          "role": "Lecture en temps réel des logs de tous les conteneurs, suivi des healthchecks et analyse d'incidents sans exposer les journaux à l'extérieur.",
+          "exposure": "Privé Zero Trust uniquement"
+        },
+        {
+          "name": "ORIORIS Control & Agent Tracker",
+          "role": "Tableaux de bord internes de suivi de santé des services, quotas modèles et exécutions d'agents.",
+          "exposure": "Privé Zero Trust uniquement"
+        },
+        {
+          "name": "Serveurs MCP (Model Context Protocol)",
+          "role": "Exposition d'outils métier typés et bornés vers les agents sans accès direct non contrôlé aux systèmes.",
+          "exposure": "Réseau interne / Privé"
+        },
+        {
+          "name": "Restic & Rclone (profil backup-tools)",
+          "role": "Sauvegardes ponctuelles durcies (conteneur read_only, cap_drop ALL) sur réseau backup dédié.",
+          "exposure": "Exécution ponctuelle isolée"
+        }
+      ],
+      "aiPrompt": "Comment Dozzle, Docker Desktop et le conteneur Agent Veille s'intègrent-ils dans le Bunker ?"
+    }
+  ]
+}

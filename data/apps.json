@@ -1,0 +1,153 @@
+{
+  "updatedAt": "2026-11-29",
+  "items": [
+    {
+      "id": "bibliotheque-molecules-tdah",
+      "name": "Bibliothèque Médicaments & Traitements du TDAH",
+      "visibility": "Public",
+      "status": "En ligne",
+      "highlight": true,
+      "category": "Base Documentaire Pharmacologie",
+      "summary": "Index documentaire structuré sur orioris.com : principes actifs, spécialités françaises et internationales, mécanismes d'action, formes galéniques, durées d'action, statuts réglementaires (AMM / AAC / FDA) et glossaire des sigles. Ressource informative publique, hors avis médical.",
+      "stack": ["Quartz", "Indexation structurée", "Pharmacocinétique", "Glossaire", "Sources EBI"],
+      "url": "https://orioris.com/molecules/",
+      "repoUrl": "https://github.com/ORIORIS-FR/orioris",
+      "aiPrompt": "Que présente la bibliothèque publique Médicaments et traitements du TDAH sur orioris.com ?"
+    },
+    {
+      "id": "orioris-web",
+      "name": "ORIORIS Web",
+      "visibility": "Public",
+      "status": "En ligne",
+      "category": "Écosystème Web & PKM",
+      "summary": "Site principal présentant publiquement ORIORIS comme un exosquelette cognitif et un système d'organisation (PKM) combinant Obsidian, IA et automatisation, avec les espaces Cockpit, Veille Outils et Blog.",
+      "stack": ["HTML/CSS/JS", "Obsidian PKM", "Architecture éditoriale", "Automatisation"],
+      "url": "https://orioris.com/",
+      "repoUrl": "https://github.com/ORIORIS-FR/orioris",
+      "aiPrompt": "Quelle est la différence de rôle entre orioris.com et ce hub cv.orioris.com ?"
+    },
+    {
+      "id": "labo-ia",
+      "name": "Labo IA",
+      "visibility": "Public",
+      "status": "En ligne",
+      "category": "R&D & Prototypes IA",
+      "summary": "Carnet R&D public sur orioris.com documentant des réalisations concrètes : workflows n8n (Russell, NeuroKit V2 Turnstile, Agent Recherche Web, Tracker), architecture Bunker Docker et prototypes web.",
+      "stack": ["n8n", "RAG", "LiteLLM", "Prototypage agentique"],
+      "url": "https://orioris.com/labo-ia/",
+      "repoUrl": "https://github.com/ORIORIS-FR/ORIORIS-Blueprints",
+      "aiPrompt": "Que trouve-t-on dans le Labo IA sur orioris.com ?"
+    },
+    {
+      "id": "neurokit",
+      "name": "NeuroKit",
+      "visibility": "Public",
+      "status": "Disponible (V2 automatisée)",
+      "category": "Système PKM Obsidian",
+      "summary": "Première couche d'entrée du système ORIORIS : environnement Obsidian local et minimaliste (boîte de capture, rituels, journal de bord, cockpit), livré via un pipeline V2 sécurisé par Cloudflare Turnstile et lien signé 7 jours.",
+      "stack": ["Obsidian", "Cloudflare Turnstile", "n8n V2", "PostgreSQL"],
+      "url": "https://orioris.com/#neurokit",
+      "repoUrl": "https://github.com/ORIORIS-FR/orioris",
+      "aiPrompt": "Comment fonctionne NeuroKit et sa distribution automatisée V2 dans l'écosystème ORIORIS ?"
+    },
+    {
+      "id": "cockpit-orioris",
+      "name": "Cockpit ORIORIS",
+      "visibility": "Public",
+      "status": "En ligne",
+      "highlight": true,
+      "category": "Productivité & Routines",
+      "summary": "Application web publique sur orioris.com/cockpit/ combinant découpage de tâches assisté par IA, pilotage des socles d'énergie, agenda opérationnel et calculateur de rappels sans friction.",
+      "stack": ["Web App", "Assistance IA", "Gestion de tâches", "Rappels"],
+      "url": "https://orioris.com/cockpit/",
+      "repoUrl": "https://github.com/ORIORIS-FR/orioris",
+      "aiPrompt": "Que propose l'application publique Cockpit sur orioris.com ?"
+    },
+    {
+      "id": "tinder-soft-skills",
+      "name": "Tinder Soft Skills",
+      "visibility": "Public",
+      "status": "En ligne",
+      "category": "Application Interactive",
+      "summary": "Prototype web interactif par cartes à balayer permettant de trier, hiérarchiser et exporter ses compétences comportementales en Markdown Obsidian directement dans le navigateur.",
+      "stack": ["JavaScript", "UI Interactive", "Export Markdown", "Navigateur local"],
+      "url": "https://orioris.com/labo-ia/tinder-soft-skills",
+      "repoUrl": "https://github.com/ORIORIS-FR/orioris",
+      "aiPrompt": "Comment fonctionne le prototype Tinder Soft Skills sur orioris.com ?"
+    },
+    {
+      "id": "orioris-capture",
+      "name": "ORIORIS Capture",
+      "visibility": "Privé Bunker (vitrine d'architecture)",
+      "status": "Édition publique isolée à venir",
+      "category": "Capture & Routage PKM",
+      "summary": "Outil de capture rapide et de classification structurée d'idées, notes et signaux vers le système PKM. Une édition publique isolée sur capture.orioris.com est prévue sans lien avec le stockage privé.",
+      "stack": ["Web App", "Webhooks n8n", "Classification IA", "Stockage isolé"],
+      "url": null,
+      "repoUrl": "https://github.com/ORIORIS-FR",
+      "aiPrompt": "Pourquoi ORIORIS Capture aura-t-il une édition publique isolée sur capture.orioris.com ?"
+    },
+    {
+      "id": "orioris-control",
+      "name": "ORIORIS Control",
+      "visibility": "Privé Bunker (vitrine d'architecture)",
+      "status": "Actif en privé",
+      "category": "Pilotage & Observabilité",
+      "summary": "Interface interne d'administration et de supervision de la pile Docker auto-hébergée (état des services, quotas modèles), en complément de Dozzle et Docker Desktop pour l'analyse des logs en direct.",
+      "stack": ["Docker Desktop", "Dozzle", "Tailscale Zero Trust", "Observabilité"],
+      "url": null,
+      "repoUrl": "https://github.com/ORIORIS-FR/orioris-infra-docker",
+      "aiPrompt": "Comment ORIORIS Control, Dozzle et Docker Desktop assurent-ils l'observabilité du Bunker ?"
+    },
+    {
+      "id": "russell-ia",
+      "name": "Directeur IA Russell & Veille Agentique",
+      "visibility": "Privé Bunker (vitrine d'architecture)",
+      "status": "Vitrine & démo n8n publiées",
+      "category": "Orchestration Multi-Agents",
+      "summary": "Orchestrateur multi-agents sous n8n (Telegram, PostgreSQL, LiteLLM, Qdrant) déléguant à des sous-agents spécialisés dont la Recherche Web. Page dédiée et démos n8n publiées sur le Labo IA ; exécution privée dans le Bunker.",
+      "stack": ["n8n", "LiteLLM", "Qdrant", "Multi-Agents", "RAG"],
+      "url": "https://orioris.com/labo-ia/directeur-ia-russell-n8n",
+      "repoUrl": "https://github.com/ORIORIS-FR/russell-rag-workflows",
+      "aiPrompt": "En quoi consiste l'architecture Directeur IA Russell et qu'est-ce qui en est partagé publiquement ?"
+    },
+    {
+      "id": "agent-tracker",
+      "name": "Agent Tracker",
+      "visibility": "Privé Bunker (vitrine d'architecture)",
+      "status": "Code public + fiche Labo IA",
+      "category": "Supervision & Microservice FastAPI",
+      "summary": "Microservice Python/FastAPI et SQLite recevant des saisies courtes via passerelle Telegram n8n, avec gestion déterministe des relances programmées et garde-fous documentés sur le Labo IA.",
+      "stack": ["FastAPI", "SQLite", "n8n", "Telegram", "Docker"],
+      "url": "https://orioris.com/labo-ia/agent-tracker-docker",
+      "repoUrl": "https://github.com/ORIORIS-FR/agent-tracker",
+      "aiPrompt": "À quoi sert Agent Tracker et comment s'intègre-t-il avec n8n et Docker ?"
+    },
+    {
+      "id": "chronodrive-mcp",
+      "name": "Chronodrive MCP",
+      "visibility": "Privé Bunker (vitrine d'architecture)",
+      "status": "Expérimental (MCP)",
+      "category": "Connecteur MCP",
+      "summary": "Serveur Model Context Protocol (MCP) expérimental exposant des outils structurés et bornés à un agent pour automatiser des requêtes métier ciblées.",
+      "stack": ["Model Context Protocol (MCP)", "TypeScript / Python", "Outillage agentique"],
+      "url": null,
+      "repoUrl": "https://github.com/ORIORIS-FR",
+      "aiPrompt": "Comment les serveurs MCP comme Chronodrive MCP s'intègrent-ils aux agents IA ?"
+    },
+    {
+      "id": "orioris-video-lab",
+      "name": "ORIORIS Video Lab (Remotion)",
+      "visibility": "Public (code & rendu)",
+      "status": "Vidéo embarquée",
+      "highlight": true,
+      "category": "Motion Design & Code",
+      "summary": "Studio de génération vidéo programmatique sous Remotion & React/TypeScript : scènes animées pilotées par code pour vulgariser l'écosystème ORIORIS et l'architecture des agents.",
+      "stack": ["Remotion", "React", "TypeScript", "FFmpeg"],
+      "videoPath": "assets/orioris-ecosystem.mp4",
+      "url": "https://orioris.com/",
+      "repoUrl": "https://github.com/ORIORIS-FR",
+      "aiPrompt": "Comment fonctionne ORIORIS Video Lab avec Remotion pour présenter l'écosystème ?"
+    }
+  ]
+}

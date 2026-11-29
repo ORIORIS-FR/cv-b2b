@@ -2,9 +2,9 @@
 
 ![Bannière ORIORIS](banniere_orioris.jpg)
 
-# Les workflows du CV interactif
+# Hub B2B Interactif — `cv.orioris.com`
 
-Trois flux complémentaires : **répondre**, **compter les interactions** et **alimenter la recherche documentaire**.
+**CV A4 multi-thèmes, preuves vérifiables, workflows n8n interactifs, architecture Bunker Docker, études de cas et copilote RAG factuel.**
 
 [🌐 cv.orioris.com](https://cv.orioris.com) · [💻 Projets GitHub](https://git.orioris.com) · [✨ ORIORIS](https://orioris.com)
 
@@ -12,14 +12,68 @@ Trois flux complémentaires : **répondre**, **compter les interactions** et **a
 
 ---
 
-## 🎨 Vue d'ensemble
+## 🎯 Architecture du Hub
+
+`cv.orioris.com` est un hub technique B2B servi en statique (GitHub Pages) dont le contenu dynamique est découplé dans `data/*.json` et dont l'assistant conversationnel s'appuie sur deux webhooks n8n publics filtrés :
+
+- **5 vues navigables par ancres** (`#cv`, `#badges`, `#workflows`, `#bunker`, `#applis`) avec bascule thème Clair / Sombre (`Executive Tech`) :
+  - **CV A4** : 3 mises en page imprimables (`Moderne`, `ATS`, `Impact`), édition inline désactivée par défaut, liens directs vers les preuves et rapport public [AssessFirst.pdf](AssessFirst.pdf).
+  - **Badges & Preuves** : profils publics vérifiés (`Google Skills`, `Google Developer`, `n8n Accredible`, `OpenAI Academy`, `Credly`) et catalogue filtrable par plateforme et nature de preuve (`Parcours certifiant`, `Certificat`, `Badge`, `Lab`, `Exercice pratique`, `Module`).
+  - **Workflows n8n** : rendu interactif des exports dépersonnalisés via `<n8n-demo>` (chargement paresseux au clic sur l'onglet), fiche Problème / Architecture / Garde-fous, liens vers `orioris.com/labo-ia/`, JSON inspectable, blueprints publics et roadmap Multi-Agents.
+  - **Bunker & Cas** : topologie Zero Trust (`zero-trust`, `orchestration-ai`, `data-memory`, `agents-ops` avec `Agent Veille` & `Dozzle / Docker Desktop`), manifeste anonymisé [`infra/docker-compose.public.yml`](infra/docker-compose.public.yml) consultable en ligne et études de cas diagnostiques (`Symptôme` → `Preuves & Logs` → `Architecture` → `Vérification`).
+  - **Applis & ORIORIS** : mise en avant de la Bibliothèque Molécules TDAH (`orioris.com/molecules/`), Cockpit (`orioris.com/cockpit/`), **ORIORIS Video Lab** avec vidéo embarquée ([`assets/orioris-ecosystem.mp4`](assets/orioris-ecosystem.mp4)), carte des domaines et vitrine `Public` vs `Privé Bunker`.
+- **« Sous le capot » intégré dans l'Assistant IA** : bouton engrenage dans le tiroir de chatbox affichant le statut live (avec explication CORS en aperçu local), les étapes du pipeline RAG et l'accès direct au workflow `question-cv`.
+- **Impression PDF double format** :
+  - **PDF CV** : mise en page A4 exacte (`210mm × 297mm`).
+  - **PDF Badges + QR** : annexe 1 page générée dynamiquement avec un QR Code SVG 100 % autonome (`assets/qr.js`, norme ISO/IEC 18004, zéro dépendance CDN) pointant vers l'URL canonique `https://cv.orioris.com/` (en conservant les paramètres `?source=&company=` s'ils sont présents).
+- **Copilote RAG de visite** : tiroir extensible avec questions d'orientation contextuelles par vue, panneau « Sous le capot » intégré, bouton « Questionner l'IA » sur chaque carte, rendu Markdown assaini via `DOMPurify` et navigation interne/externe contrôlée par jetons blancs `[[LINK:...]]`.
+
+---
+
+## 📁 Structure du dépôt
+
+```text
+cv-b2b/
+├── index.html                  # Squelette HTML du hub (5 vues, annexe PDF, chatbox + Sous le capot)
+├── assets/
+│   ├── styles.css              # Thème Executive Tech (Clair/Sombre), responsive & @media print
+│   ├── app.js                  # Routeur par ancre, chargement JSON, lazy <n8n-demo>, chatbox
+│   ├── qr.js                   # Générateur QR Code SVG autonome (ISO/IEC 18004)
+│   └── orioris-ecosystem.mp4   # Vidéo de présentation générée via ORIORIS Video Lab (Remotion)
+├── infra/
+│   └── docker-compose.public.yml # Manifeste Docker Compose anonymisé (sans secret ni chemin privé)
+├── data/
+│   ├── badges.json             # Profils publics vérifiés, preuves et certifications
+│   ├── workflows.json          # Fiches workflows n8n, blueprints publics et roadmap
+│   ├── bunker.json             # Principes Zero Trust et couches de l'infrastructure Docker
+│   ├── cases.json              # Études de cas diagnostiques intégrées dans Bunker & Cas
+│   ├── ecosystem.json          # Constellation des domaines et frontières de sécurité
+│   ├── apps.json               # Catalogue des applis (Molécules TDAH, Cockpit, Video Lab…)
+│   └── under-the-hood.json     # Étapes techniques affichées dans « Sous le capot » (chatbox)
+├── n8n/
+│   ├── question-cv.json        # Export public dépersonnalisé de l'agent RAG du CV
+│   ├── cv-event.json           # Export public du workflow d'analytics anonyme
+│   ├── RAG_TEST.json           # Export public du pipeline d'ingestion vectorielle locale
+│   ├── ♾️ Agent CV - Système ORIORIS.md
+│   └── ♾️RAG_TEST (Ingestion Locale).md
+├── docs/
+│   └── GUIDE-EVOLUTION.md      # Guide pas à pas pour faire évoluer le hub
+├── AssessFirst.pdf             # Rapport public AssessFirst
+└── README.md
+```
+
+---
+
+## 🎨 Vue d'ensemble des workflows n8n
+
+Trois flux complémentaires : **répondre**, **compter les interactions** et **alimenter la recherche documentaire**.
 
 ```mermaid
 flowchart LR
-    CV[🌐 Interface du CV] --> Q[🟦 Questions / réponses]
-    CV --> E[🟩 Événements]
+    CV[🌐 Hub cv.orioris.com] --> Q[🟦 question-cv]
+    CV --> E[🟩 cv-event]
     N[🔒 Notes locales] --> I[🟧 Ingestion RAG_TEST]
-    I --> R[(RAG_CV)]
+    I --> R[(Qdrant RAG_CV)]
     R --> Q
     E --> C[Compteurs agrégés]
     style Q fill:#137C9B,color:#fff,stroke:#0B5065
@@ -27,20 +81,36 @@ flowchart LR
     style I fill:#DE8C38,color:#111,stroke:#A85E17
 ```
 
-## 🟦 Questions et réponses
+### 🟦 Questions et réponses — [`n8n/question-cv.json`](n8n/question-cv.json)
 
-Le [modèle public du workflow](n8n/question-cv.json) reçoit une question, la valide, consulte la collection documentaire `RAG_CV` et renvoie une réponse factuelle en Markdown. La page gère elle-même les liens autorisés et nettoie le texte avant affichage.
+Reçoit une question, valide sa longueur (2–200 caractères) et l'identifiant de session, applique un rate-limiting (6 req/min, 30 req/h), consulte la collection vectorielle `RAG_CV` via LiteLLM (`bunker-agent`) et renvoie une réponse factuelle en Markdown. Le frontend filtre le Markdown avec `DOMPurify` et transforme les jetons autorisés `[[LINK:...]]` en boutons de navigation interne (changement de vue) ou liens externes vérifiés.
 
-Cet export est **dépersonnalisé** : il montre la logique du workflow sans nom de personne ni adresse de production. [Explication courte](n8n/%E2%99%BE%EF%B8%8F%20Agent%20CV%20-%20Syst%C3%A8me%20ORIORIS.md).
+Cet export est **dépersonnalisé** : il présente la logique du workflow sans nom de personne, sans credential et sans adresse de production. [Explication détaillée](n8n/%E2%99%BE%EF%B8%8F%20Agent%20CV%20-%20Syst%C3%A8me%20ORIORIS.md).
 
-## 🟩 Événements — `cv-event.json`
+### 🟩 Événements — [`n8n/cv-event.json`](n8n/cv-event.json)
 
-Le [workflow d'événements](n8n/cv-event.json) compte six actions : `page_view`, `chat_open`, `question`, `click_git`, `click_orioris` et `click_preuves`. Il valide les événements, limite leur fréquence et agrège les compteurs par source et entreprise lorsqu'elles sont indiquées dans l'URL.
+Compte six actions (`page_view`, `chat_open`, `question`, `click_git`, `click_orioris`, `click_preuves`), limite la fréquence par session et agrège les compteurs par campagne `source::company` lorsque les paramètres d'URL sont présents.
 
-L'événement `question` ne recopie pas le texte de la question. Le workflow n'enregistre pas d'IP brute comme donnée d'analytics. Il est distinct du workflow qui répond au chat.
+L'événement `question` ne recopie jamais le texte de la question et le workflow n'enregistre aucune adresse IP brute comme donnée d'analytics.
 
-## 🟧 Ingestion — `RAG_TEST`
+### 🟧 Ingestion — [`n8n/RAG_TEST.json`](n8n/RAG_TEST.json)
 
-Le [pipeline d'ingestion](n8n/%E2%99%BE%EF%B8%8FRAG_TEST%20%28Ingestion%20Locale%29.md) lit des notes locales, les découpe en passages, calcule leurs embeddings avec Ollama et les insère dans Qdrant `RAG_CV`. Le workflow de questions utilise ensuite cette collection pour retrouver des éléments pertinents.
+Lit des notes locales validées pour exposition publique, les découpe en passages (500 caractères, chevauchement 50), calcule leurs embeddings avec Ollama (`nomic-embed-text`) et les insère dans Qdrant `RAG_CV`. [Explication détaillée](n8n/%E2%99%BE%EF%B8%8FRAG_TEST%20%28Ingestion%20Locale%29.md).
 
-Les notes source, les credentials et la configuration privée ne figurent pas dans les fichiers actuels du dépôt. Cette documentation décrit le mécanisme, pas le contenu des notes.
+Les notes source, les credentials et la configuration privée du Bunker ne figurent jamais dans ce dépôt.
+
+---
+
+## 🚀 Test en local & Évolution
+
+Les vues dynamiques chargent `data/*.json` et `n8n/*.json` via `fetch()`. L'ouverture directe en `file://` étant bloquée par la politique CORS des navigateurs, servez le dossier en HTTP local :
+
+```bash
+python -m http.server 8080
+# ou
+npx serve .
+```
+
+Puis ouvrez `http://localhost:8080` dans votre navigateur.
+
+Pour ajouter de nouveaux badges, plateformes, workflows `<n8n-demo>`, études de cas ou sous-domaines, consultez le guide complet : **[docs/GUIDE-EVOLUTION.md](docs/GUIDE-EVOLUTION.md)**.

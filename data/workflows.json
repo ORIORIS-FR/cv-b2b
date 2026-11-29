@@ -1,0 +1,134 @@
+{
+  "updatedAt": "2026-11-29",
+  "blueprints": [
+    {
+      "title": "Directeur IA Russell — Orchestrateur multi-agents (orioris.com)",
+      "url": "https://orioris.com/labo-ia/directeur-ia-russell-n8n",
+      "summary": "Orchestrateur n8n relié à Telegram, PostgreSQL et LiteLLM, qui délègue à des sous-agents spécialisés (dont Qdrant et veille) avant archivage structuré dans Obsidian — avec schéma n8n interactif en ligne."
+    },
+    {
+      "title": "Distribution automatisée du NeuroKit — V2 Cloudflare Turnstile (orioris.com)",
+      "url": "https://orioris.com/labo-ia/workflow-auto---distribution-automatique-du-neurokit",
+      "summary": "Pipeline automatisé V2 (démos n8n V2/V1 en ligne) : bouclier anti-bot Cloudflare Turnstile + honeypot, jeton signé dans PostgreSQL, envoi Gmail et livraison directe depuis GitHub Releases privées."
+    },
+    {
+      "title": "Agent Recherche Web — Cascade SearXNG / Brave / Tavily (orioris.com)",
+      "url": "https://orioris.com/labo-ia/agent-recherche-web-russell-n8n",
+      "summary": "Sous-workflow n8n isolé appelé par Russell : recherche en cascade débutant sur SearXNG local gratuit, complétée par Brave Search et Tavily MCP pour l'extraction sourcée — avec démo n8n."
+    },
+    {
+      "title": "Générer des workflows n8n fiables avec l'IA — Protocole MCP (orioris.com)",
+      "url": "https://orioris.com/labo-ia/generer-workflows-n8n-fiables-ia",
+      "summary": "Méthode d'ingénierie sur le Labo IA : éviter les réglages obsolètes en connectant l'IA à l'instance n8n réelle via MCP pour valider schémas et nœuds natifs avant publication."
+    },
+    {
+      "title": "Agent Tracker — Passerelle Telegram & Relances programmées (orioris.com)",
+      "url": "https://orioris.com/labo-ia/agent-tracker-telegram-n8n",
+      "summary": "Passerelle fine n8n reliant la capture rapide Telegram au microservice FastAPI/SQLite Tracker, complétée par des garde-fous de relance documentés sur le Labo IA."
+    },
+    {
+      "title": "russell-rag-workflows (Kit public GitHub)",
+      "url": "https://github.com/ORIORIS-FR/russell-rag-workflows",
+      "summary": "Kit public d'orchestration RAG et de routage agentique illustrant la séparation entre ingestion documentaire, recherche vectorielle et agents spécialisés."
+    },
+    {
+      "title": "ORIORIS-Blueprints (GitHub)",
+      "url": "https://github.com/ORIORIS-FR/ORIORIS-Blueprints",
+      "summary": "Modèles d'architecture, schémas de déploiement et bonnes pratiques réutilisables pour systèmes d'automatisation et de gestion des connaissances."
+    }
+  ],
+  "items": [
+    {
+      "id": "question-cv",
+      "title": "Agent RAG factuel du CV (question-cv)",
+      "category": "Production CV",
+      "status": "Actif",
+      "jsonPath": "n8n/question-cv.json",
+      "problem": "Répondre aux questions des recruteurs et clients sur le parcours et l'architecture sans halluciner ni exposer de notes privées ou de HTML non filtré.",
+      "architecture": "Webhook POST CORS restreint -> validation et rate-limiting par session -> AI Agent avec Simple Memory, passerelle LiteLLM (bunker-agent) et outil vectoriel Qdrant RAG_CV (embeddings Ollama) -> réponse Markdown structurée.",
+      "guardrails": [
+        "Validation longueur (2–200 caractères) & identifiant de session",
+        "Rate-limit 6 req/min et 30 req/h par session",
+        "Prompt strict anti-extrapolation avec inventaire borné",
+        "Jetons [[LINK:...]] filtrés et assainissement DOMPurify côté front"
+      ],
+      "steps": [
+        "Webhook POST",
+        "Validation & rate-limit",
+        "AI Agent + LiteLLM",
+        "Recherche Qdrant RAG_CV",
+        "Réponse JSON"
+      ],
+      "repoUrl": "https://github.com/ORIORIS-FR/cv-b2b/blob/main/n8n/question-cv.json",
+      "aiPrompt": "Explique comment fonctionne le workflow n8n qui répond dans cette chatbox."
+    },
+    {
+      "id": "cv-event",
+      "title": "Collecte d'événements et télémétrie anonyme (cv-event)",
+      "category": "Analytics & Sécurité",
+      "status": "Actif",
+      "jsonPath": "n8n/cv-event.json",
+      "problem": "Mesurer l'intérêt par campagne (source/entreprise) et les clics vers les preuves sans stocker d'IP brute ni mélanger le texte des questions à l'analytics.",
+      "architecture": "Webhook POST dédié isolé du chat -> liste blanche stricte de 6 événements -> rate-limit dédié (60/min, 500/h) -> agrégation par campagne source::company dans le stockage statique n8n -> HTTP 202.",
+      "guardrails": [
+        "Liste blanche de 6 types d'événements uniquement",
+        "Aucune recopie du texte des questions utilisateur",
+        "Aucune journalisation d'adresse IP brute comme donnée analytics",
+        "Flux isolé du moteur RAG pour zéro impact sur l'UI"
+      ],
+      "steps": [
+        "Webhook POST cv-event",
+        "Liste blanche & regex session",
+        "Rate-limit par session",
+        "Agrégation source::company",
+        "Réponse HTTP 202"
+      ],
+      "repoUrl": "https://github.com/ORIORIS-FR/cv-b2b/blob/main/n8n/cv-event.json",
+      "aiPrompt": "Comment fonctionne le suivi analytics cv-event tout en respectant la confidentialité des visiteurs ?"
+    },
+    {
+      "id": "rag-cv",
+      "title": "Pipeline d'ingestion vectorielle locale (Qdrant RAG_CV)",
+      "category": "Ingestion & Indexation",
+      "status": "Actif (local privé)",
+      "jsonPath": "n8n/RAG_TEST.json",
+      "problem": "Alimenter la base vectorielle Qdrant RAG_CV avec des notes validées pour publication sans exposer les fichiers source ni saturer la fenêtre de contexte.",
+      "architecture": "Déclencheur dossier local sur ajout/modification -> lecture binaire -> découpage en chunks (500 caractères, chevauchement 50) -> calcul d'embeddings Ollama (nomic-embed-text) -> insertion dans Qdrant RAG_CV.",
+      "guardrails": [
+        "Exécution strictement locale hors exposition internet",
+        "Sélection préalable des seuls contenus destinés au public",
+        "Export public dépersonnalisé sans chemin local ni credential",
+        "Réindexation maîtrisée en cas de refonte importante du corpus"
+      ],
+      "steps": [
+        "Trigger dossier local",
+        "Lecture du fichier",
+        "Découpage 500 / 50",
+        "Embeddings Ollama",
+        "Insertion Qdrant RAG_CV"
+      ],
+      "repoUrl": "https://github.com/ORIORIS-FR/cv-b2b/blob/main/n8n/RAG_TEST.json",
+      "aiPrompt": "Comment les documents sont-ils préparés et indexés dans Qdrant RAG_CV ?"
+    }
+  ],
+  "roadmap": [
+    {
+      "id": "ma-research",
+      "title": "Sous-agent Recherche Web (Multi-Agents n8n)",
+      "status": "Publié sur orioris.com",
+      "summary": "Sous-workflow isolé de recherche en cascade (SearXNG local gratuit → Brave Search → Tavily MCP pour l'extraction citée), orchestré par le Directeur IA Russell et documenté avec démo sur le Labo IA."
+    },
+    {
+      "id": "ma-writer",
+      "title": "Agent d'écriture (Multi-Agents n8n)",
+      "status": "En construction",
+      "summary": "Agent de rédaction contrainte transformant les synthèses vérifiées en livrables conformes aux règles éditoriales et factuelles."
+    },
+    {
+      "id": "ma-video",
+      "title": "Pipeline génération vidéo (n8n / Google Flow API)",
+      "status": "Piste R&D",
+      "summary": "Exploration d'un enchaînement automatisé script -> storyboard -> rendu vidéo piloté par n8n pour la production de capsules de démonstration."
+    }
+  ]
+}

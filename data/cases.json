@@ -1,0 +1,45 @@
+{
+  "updatedAt": "2026-11-29",
+  "laboUrl": "https://orioris.com/labo-ia/",
+  "items": [
+    {
+      "id": "litellm-resilient-routing",
+      "title": "Routage LLM résilient anti-429 via LiteLLM",
+      "tag": "Résilience IA & Gateway",
+      "laboUrl": "https://orioris.com/labo-ia/",
+      "steps": {
+        "symptom": "Des erreurs HTTP 429 (saturation de quota) et des délais de réponse imprévisibles apparaissaient lors des rafales de requêtes multi-agents ou des pics d'appels vers un fournisseur LLM unique.",
+        "evidence": "L'inspection en direct des logs conteneurs dans Dozzle et Docker Desktop, croisée avec les journaux d'exécution n8n, montrait des échecs groupés sans bascule automatique vers un modèle secondaire.",
+        "solution": "Interposition d'une passerelle LiteLLM derrière un alias applicatif unique (bunker-agent) avec rotation de clés, hiérarchie de fallbacks entre fournisseurs cloud, bascule automatique sur erreur 429/5xx et repli local Ollama.",
+        "verification": "Contrôle des logs Dozzle et tests de réponse en streaming validant la continuité de service sans modification des workflows clients."
+      },
+      "aiPrompt": "Explique comment la passerelle LiteLLM et l'analyse des logs Dozzle résolvent les erreurs 429."
+    },
+    {
+      "id": "zero-trust-tailscale-cloudflare",
+      "title": "Cloisonnement Zero Trust : Tailscale vs Cloudflare Tunnel",
+      "tag": "Sécurité & Infrastructure",
+      "laboUrl": "https://orioris.com/labo-ia/",
+      "steps": {
+        "symptom": "Le hub cv.orioris.com devait interroger un backend n8n auto-hébergé depuis GitHub Pages, sans exposer l'interface d'administration n8n, Dozzle, Qdrant ni ouvrir de ports sur le réseau local.",
+        "evidence": "Le suivi des réseaux et healthchecks dans Docker Desktop et Dozzle permettait de vérifier que chaque service interne restait uniquement lié au loopback ou au réseau interne.",
+        "solution": "Séparation stricte en deux plans réseau : Cloudflare Tunnel en sortie vers les seuls endpoints webhook autorisés avec contrôle CORS sur cv.orioris.com, et maillage privé Tailscale réservé à l'administration et aux outils internes.",
+        "verification": "Audit de surface confirmant l'absence de port entrant ouvert, le rejet des appels hors routes autorisées et l'isolation des conteneurs internes."
+      },
+      "aiPrompt": "Quelle différence de rôle sépare Cloudflare Tunnel et Tailscale dans l'infrastructure Docker ?"
+    },
+    {
+      "id": "neurokit-v2-turnstile",
+      "title": "Distribution automatisée du NeuroKit V2 (Cloudflare Turnstile & PostgreSQL)",
+      "tag": "Sécurité Webhook & Livraison",
+      "laboUrl": "https://orioris.com/labo-ia/workflow-auto---distribution-automatique-du-neurokit",
+      "steps": {
+        "symptom": "Sécuriser la distribution automatique d'un coffre Obsidian depuis un formulaire public sans intervention humaine, sans saturer les quotas ni exposer de lien de téléchargement statique.",
+        "evidence": "La V1 (Google Sheets / Drive) montrait ses limites face aux soumissions automatisées de bots et au contrôle fin de la durée de validité des liens.",
+        "solution": "Refonte V2 sur n8n : bouclier anti-bot Cloudflare Turnstile + honeypot en entrée, suivi et génération d'un token signé à durée limitée dans PostgreSQL, envoi Gmail et livraison directe depuis GitHub Releases privées.",
+        "verification": "Workflow V2 en production sur orioris.com/#neurokit avec schémas interactifs n8n (V2 et V1 archivée) publiés et inspectables sur le Labo IA."
+      },
+      "aiPrompt": "Comment fonctionne la distribution automatisée V2 du NeuroKit avec Cloudflare Turnstile et PostgreSQL ?"
+    }
+  ]
+}

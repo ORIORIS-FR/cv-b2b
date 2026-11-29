@@ -1,0 +1,55 @@
+{
+  "updatedAt": "2026-11-22",
+  "domains": [
+    {
+      "id": "cv",
+      "domain": "cv.orioris.com",
+      "repo": "ORIORIS-FR/cv-b2b",
+      "repoUrl": "https://github.com/ORIORIS-FR/cv-b2b",
+      "url": "https://cv.orioris.com",
+      "role": "Hub B2B interactif : CV A4 imprimable, preuves et certifications vérifiées, workflows n8n interactifs, architecture Bunker, études de cas et copilote RAG factuel.",
+      "status": "Actif",
+      "securityBoundary": "Hébergement statique GitHub Pages sans secrets ni cookies traceurs ; communications sortantes limitées aux deux webhooks n8n publics avec assainissement DOMPurify."
+    },
+    {
+      "id": "orioris",
+      "domain": "orioris.com",
+      "repo": "ORIORIS-FR/orioris",
+      "repoUrl": "https://github.com/ORIORIS-FR/orioris",
+      "url": "https://orioris.com/",
+      "role": "Portail principal du projet ORIORIS : exosquelette cognitif et système PKM combinant Obsidian, IA et automatisation, incluant NeuroKit V1, Labo IA, Cockpit, Veille Outils et Blog.",
+      "status": "Actif",
+      "securityBoundary": "Site éditorial et vitrine méthodologique publique, totalement séparé de l'infrastructure interne et des documents personnels."
+    },
+    {
+      "id": "git",
+      "domain": "git.orioris.com",
+      "repo": "ORIORIS-FR",
+      "repoUrl": "https://github.com/ORIORIS-FR",
+      "url": "https://git.orioris.com",
+      "role": "Point d'entrée unifié vers l'organisation GitHub ORIORIS-FR : dépôts d'infrastructure, blueprints RAG/n8n, exports dépersonnalisés et exercices techniques.",
+      "status": "Actif",
+      "securityBoundary": "Publication exclusivement open-source et auditée : aucune clé API, aucun document confidentiel et aucune configuration réseau interne."
+    },
+    {
+      "id": "capture",
+      "domain": "capture.orioris.com",
+      "repo": "Dépôt public dédié (édition autonome)",
+      "repoUrl": "https://github.com/ORIORIS-FR",
+      "url": null,
+      "role": "Future interface web publique de capture rapide (notes, idées, signaux) adaptée de l'architecture PKM ORIORIS pour un usage démonstrateur.",
+      "status": "À venir — édition publique isolée",
+      "securityBoundary": "Conçue comme édition publique strictement isolée, sans accès au coffre Obsidian privé ni aux flux internes du Bunker."
+    },
+    {
+      "id": "bunker-prive",
+      "domain": "Bunker privé (hors exposition publique)",
+      "repo": "ORIORIS-FR/orioris-infra-docker",
+      "repoUrl": "https://github.com/ORIORIS-FR/orioris-infra-docker",
+      "url": null,
+      "role": "Infrastructure Docker auto-hébergée exécutant les services internes (n8n, LiteLLM, Ollama, Qdrant, PostgreSQL, Redis) et le plan d'administration.",
+      "status": "Strictement isolé — accès privé uniquement",
+      "securityBoundary": "Aucune interface d'administration, base de données ou hôte interne n'est exposé publiquement ; seuls les webhooks autorisés du hub sont publiés via tunnel filtré et les accès internes restent sur maillage Zero Trust."
+    }
+  ]
+}

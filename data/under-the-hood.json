@@ -1,0 +1,48 @@
+{
+  "updatedAt": "2026-11-29",
+  "title": "Architecture live de cv.orioris.com — Sous le capot",
+  "subtitle": "Comment le hub sépare l'interface statique publique, les données JSON, les webhooks filtrés, le RAG Qdrant et l'analytics anonyme.",
+  "layers": [
+    {
+      "id": "static-hub",
+      "step": "01",
+      "title": "Interface statique & données JSON modulaires",
+      "tech": "HTML5, CSS3, Vanilla JS, data/*.json, GitHub Pages",
+      "summary": "Le site est servi en pur statique depuis GitHub Pages : le CV A4, les preuves vérifiées, les workflows n8n, les couches Docker et les applications sont chargés depuis des fichiers JSON modulaires, sans base de données exposée ni framework lourd.",
+      "securityNote": "Zéro secret, zéro clé API et zéro logique serveur dans le dépôt public."
+    },
+    {
+      "id": "client-sanitization",
+      "step": "02",
+      "title": "Copilote navigateur & rendu Markdown assaini",
+      "tech": "Marked 15, DOMPurify 3.2.6, jetons [[LINK:...]], QR SVG natif",
+      "summary": "Les réponses de l'assistant sont converties en Markdown puis filtrées par DOMPurify avec interdiction stricte des balises actives et liens bruts. Les boutons d'orientation internes ou externes proviennent uniquement d'une table blanche de jetons [[LINK:...]].",
+      "securityNote": "Protection anti-XSS stricte côté client et génération 100 % locale du QR Code SVG pour l'annexe PDF."
+    },
+    {
+      "id": "webhook-gateway",
+      "step": "03",
+      "title": "Exposition sélective par tunnel & garde-fous n8n",
+      "tech": "Cloudflare Tunnel, CORS cv.orioris.com, n8n validation & rate-limit",
+      "summary": "Seules deux routes webhook POST sont publiées via Cloudflare Tunnel avec origine CORS restreinte à cv.orioris.com. Le nœud de validation vérifie la taille de la question (2 à 200 caractères), l'identifiant de session et applique un rate-limiting par minute et par heure.",
+      "securityNote": "Aucun port entrant ouvert sur l'hébergement ; l'administration du Bunker reste isolée sur Tailscale."
+    },
+    {
+      "id": "rag-pipeline",
+      "step": "04",
+      "title": "Agent RAG factuel & routage résilient",
+      "tech": "n8n AI Agent, LiteLLM (bunker-agent), Qdrant RAG_CV, Ollama embeddings",
+      "summary": "L'agent interroge la collection vectorielle dédiée RAG_CV via des embeddings Ollama (nomic-embed-text) et s'appuie sur la passerelle LiteLLM pour assurer la continuité de modèle face aux quotas. Les consignes système imposent la distinction entre expérience, projet et apprentissage.",
+      "securityNote": "Le corpus RAG_CV contient uniquement des fiches destinées à l'exposition publique, distinctes des notes privées."
+    },
+    {
+      "id": "privacy-telemetry",
+      "step": "05",
+      "title": "Télémétrie anonyme séparée du chat",
+      "tech": "Webhook cv-event, sessionStorage, navigator.sendBeacon",
+      "summary": "Un second workflow indépendant (cv-event) agrège les interactions autorisées (vues, ouverture chat, questions, clics preuves/GitHub/ORIORIS) par campagne source/entreprise via un identifiant de session éphémère.",
+      "securityNote": "Aucune recopie du texte des questions utilisateur ni stockage d'adresse IP brute dans les compteurs."
+    }
+  ],
+  "workflowHighlightId": "question-cv"
+}

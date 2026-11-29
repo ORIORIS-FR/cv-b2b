@@ -1,0 +1,635 @@
+# ==============================================================================
+# ORIORIS Bunker IA — Architecture Docker Compose (version publique anonymisée)
+# ==============================================================================
+# Exemple représentatif de la stack auto-hébergée (images épinglées par digest,
+# réseaux isolés, healthchecks, conteneurs durcis read_only / cap_drop: [ALL]).
+# Tous les secrets, clés API, chemins locaux et domaines privés sont injectés
+# uniquement via un fichier .env local non versionné.
+# ==============================================================================
+
+networks:
+  bunker_net:
+    driver: bridge
+  bobby_tools:
+    internal: true
+  homeassistant_net:
+    driver: bridge
+  backup_net:
+    driver: bridge
+
+include:
+  - ../orioris-control/compose.control.yml
+
+services:
+  bobby_docker_broker:
+    image: orioris-bobby-preserved:20261023
+    container_name: bobby_docker_broker
+    restart: unless-stopped
+    entrypoint: ["python", "-B", "/broker/docker_broker.py"]
+    command: []
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      BOBBY_DOCKER_BROKER_TOKEN: ${BOBBY_DOCKER_BROKER_TOKEN:?Secret broker requis}
+      BROKER_STATE: /state
+    networks: [bobby_tools]
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - type: bind
+        source: ./ops/bobby-docker-broker/docker_broker.py
+        target: /broker/docker_broker.py
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: volume
+        source: bobby_restart_approvals
+        target: /state
+    healthcheck:
+      test: ["CMD", "python", "-B", "-c", "import os,urllib.request; r=urllib.request.urlopen(urllib.request.Request('http://localhost:8099/v1/states',headers={'Authorization':'Bearer '+os.environ['BOBBY_DOCKER_BROKER_TOKEN']}),timeout=5); assert r.status==200; r.read()"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+  n8n:
+    image: n8nio/n8n:2.47.7@sha256:b4b90747b81fcda7e76550c0d3aa7f0f64917a1e9573cff40d6834eaf2e0f8ea
+    container_name: n8n_bunker
+    restart: unless-stopped
+    ports: ["${LOCAL_BIND:-localhost}:5678:5678"]
+    environment:
+      N8N_HOST: "${N8N_HOST}"
+      WEBHOOK_URL: "${WEBHOOK_URL}"
+      GENERIC_TIMEZONE: "${TZ}"
+      N8N_GOOGLE_CLIENT_ID: "${GOOGLE_CLIENT_ID}"
+      N8N_GOOGLE_CLIENT_SECRET: "${GOOGLE_CLIENT_SECRET}"
+      NODES_EXCLUDE: "\"[]\""
+      N8N_SECURE_COOKIE: "false"
+      N8N_RESTRICT_FILE_ACCESS_TO: "/vault;/BUNKER_IA/n8n_reception;/home/node/.n8n-files;/obsidian_vault;/backup"
+      N8N_DEFAULT_BINARY_DATA_MODE: "filesystem"
+      DB_TYPE: postgresdb
+      DB_POSTGRESDB_DATABASE: ${N8N_DB_NAME:?Base n8n dédiée requise}
+      DB_POSTGRESDB_HOST: db_bunker
+      DB_POSTGRESDB_PORT: "5432"
+      DB_POSTGRESDB_USER: ${N8N_DB_USER:?Rôle n8n dédié requis}
+      DB_POSTGRESDB_PASSWORD: ${N8N_DB_PASSWORD:?Secret n8n dédié requis}
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY:?Conserver la clé existante}
+      N8N_BLOCK_ENV_ACCESS_TO: "all"
+      N8N_ENABLED_MODULES: "instance-ai"
+      N8N_INSTANCE_AI_SANDBOX_ENABLED: "true"
+      N8N_INSTANCE_AI_SANDBOX_PROVIDER: "n8n-sandbox"
+      N8N_SANDBOX_SERVICE_URL: "http://sandbox-api:8080"
+      N8N_SANDBOX_SERVICE_API_KEY: "${SANDBOX_API_KEYS}"
+      N8N_INSTANCE_AI_SEARXNG_URL: "http://searxng:8080"
+      DB_POSTGRESDB_SCHEMA: public
+      EXECUTIONS_DATA_PRUNE: "false"
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_VERSION_NOTIFICATIONS_ENABLED: "false"
+      N8N_TEMPLATES_ENABLED: "false"
+      N8N_LICENSE_AUTO_RENEW_ENABLED: "true"
+    volumes:
+      - "${BACKUP_DOCUMENTS_PATH:-./data/documents}:/backup/Documents:ro"
+      - "${BACKUP_DRIVE_PATH:-./data/drive}:/backup/Drive:ro"
+      - n8n_data:/home/node/.n8n
+      - ${PATH_OBSIDIAN}:/vault:ro
+      - ./n8n_files:/home/node/.n8n-files
+      - ./n8n_reception:/BUNKER_IA/n8n_reception
+      - ./obsidian_bunker:/obsidian_vault
+      - ${PATH_ORIORIS_VEILLE}:/orioris-veille:rw
+      - ./credentials:/app/credentials:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:5678/healthz || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    networks:
+      - bunker_net
+    depends_on:
+      db_bunker:
+        condition: service_healthy
+      sandbox-api:
+        condition: service_healthy
+
+  sandbox-certs:
+    image: &sandbox_api_image n8nio/n8n-sandbox-service-api:1.15.0@sha256:6c8f4545ef77261ec0351e926b7197b003d330c443c0a7afd46063bdd397f504
+    user: "0:0"
+    entrypoint: ["sh", "-c"]
+    command:
+      - >
+        bootstrap-mtls.sh --out-dir /tls --api-san sandbox-api
+        --control-san-prefix sandbox-runner --world-readable &&
+        chown -R sandbox-api:sandbox-api /tls/api && chmod -R a+rX /tls
+    environment:
+      NUM_RUNNERS: "1"
+    volumes:
+      - sandbox_tls:/tls
+    networks:
+      - bunker_net
+
+  sandbox-api:
+    image: *sandbox_api_image
+    restart: unless-stopped
+    depends_on:
+      sandbox-certs:
+        condition: service_completed_successfully
+    environment:
+      SANDBOX_API_KEYS: ${SANDBOX_API_KEYS}
+      SANDBOX_API_RUNNER_REGISTRATION_TOKEN: ${SANDBOX_API_RUNNER_REGISTRATION_TOKEN}
+      SANDBOX_API_RUNNER_API_KEY: ${SANDBOX_API_RUNNER_API_KEY}
+      SANDBOX_API_GRPC_TLS_CERT_FILE: /tls/api/grpc-server.crt
+      SANDBOX_API_GRPC_TLS_KEY_FILE: /tls/api/grpc-server.key
+      SANDBOX_API_GRPC_TLS_CLIENT_CA_FILE: /tls/api/ca.crt
+      SANDBOX_API_RUNNER_CONTROL_GRPC_TLS_CA_FILE: /tls/api/ca.crt
+      SANDBOX_API_RUNNER_CONTROL_GRPC_TLS_CERT_FILE: /tls/api/control-grpc-api-client.crt
+      SANDBOX_API_RUNNER_CONTROL_GRPC_TLS_KEY_FILE: /tls/api/control-grpc-api-client.key
+      SANDBOX_API_RUNNER_CONTROL_GRPC_TLS_SERVER_NAME: sandbox-runner-1
+    volumes:
+      - sandbox_tls:/tls:ro
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8080/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+    networks:
+      - bunker_net
+
+  sandbox-runner-1:
+    image: n8nio/n8n-sandbox-service-runner-dind:1.15.0@sha256:d6d2cdc163250d749d9442176264a05b65adca44660af541d1f0966b393b0806
+    stop_grace_period: 90s
+    privileged: true
+    restart: unless-stopped
+    depends_on:
+      sandbox-api:
+        condition: service_healthy
+    environment:
+      SANDBOX_RUNNER_API_KEYS: ${SANDBOX_API_RUNNER_API_KEY}
+      SANDBOX_RUNNER_REGISTRATION_TOKEN: ${SANDBOX_API_RUNNER_REGISTRATION_TOKEN}
+      SANDBOX_RUNNER_API_GRPC_ADDR: sandbox-api:9090
+      SANDBOX_RUNNER_HTTP_BASE_URL: https://sandbox-runner-1:8080
+      SANDBOX_RUNNER_CONTROL_GRPC_LISTEN_ADDR: ":9091"
+      SANDBOX_RUNNER_CONTROL_GRPC_ADVERTISE_ADDR: sandbox-runner-1:9091
+      SANDBOX_RUNNER_ID: runner-1
+      SANDBOX_RUNNER_DOCKER_SANDBOX_IMAGE: n8nio/n8n-sandbox-service-sandbox:1.15.0@sha256:d5084349964e4fc68071482e771ed361e34536144e2b9a9fb42298fed0dcd489
+      SANDBOX_RUNNER_REGISTRATION_GRPC_CA_FILE: /tls/runner/ca.crt
+      SANDBOX_RUNNER_REGISTRATION_GRPC_CERT_FILE: /tls/runner/grpc-client.crt
+      SANDBOX_RUNNER_REGISTRATION_GRPC_KEY_FILE: /tls/runner/grpc-client.key
+      SANDBOX_RUNNER_REGISTRATION_GRPC_SERVER_NAME: sandbox-api
+      SANDBOX_RUNNER_CONTROL_GRPC_TLS_CERT_FILE: /tls/runner/control-grpc-server.crt
+      SANDBOX_RUNNER_CONTROL_GRPC_TLS_KEY_FILE: /tls/runner/control-grpc-server.key
+      SANDBOX_RUNNER_CONTROL_GRPC_TLS_CLIENT_CA_FILE: /tls/runner/ca.crt
+    volumes:
+      - sandbox_tls:/tls:ro
+    healthcheck:
+      test: ["CMD", "docker", "info", "--format", "{{.ServerVersion}}"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    networks:
+      - bunker_net
+
+  litellm:
+    image: ghcr.io/berriai/litellm:v1.108.9@sha256:d817e8e4d6698aad9f3d40b6ccbcaa1cde6c8256cb59867553f07383da3d6608
+    container_name: litellm_bunker
+    ports: ["${LOCAL_BIND:-localhost}:4000:4000"]
+    volumes:
+      - ./litellm_config/litellm-config.yaml:/app/config.yaml
+      - ./credentials:/app/credentials:ro
+    environment:
+      DATABASE_URL: ${LITELLM_DATABASE_URL:?DSN LiteLLM dédié requis}
+      REDIS_HOST: redis_bunker
+      REDIS_PORT: "6379"
+      LITELLM_LOG: INFO
+      DISABLE_SCHEMA_UPDATE: "true"
+      USE_V2_MIGRATION_RESOLVER: "true"
+      ENFORCE_PRISMA_MIGRATION_CHECK: "true"
+      LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:?Conserver la valeur existante}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      NVIDIA_API_KEY: ${NVIDIA_API_KEY:-}
+      BAZAARLINK_API_KEY: ${BAZAARLINK_API_KEY:-}
+      CLOUDFLARE_API_KEY: ${CLOUDFLARE_API_KEY:-}
+      CLOUDFLARE_ACCOUNT_ID: "${CLOUDFLARE_ACCOUNT_ID:-}"
+    restart: always
+    command: ["--config", "/app/config.yaml", "--port", "4000", "--use_v2_migration_resolver", "--enforce_prisma_migration_check"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:4000/health/liveliness', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 45s
+    networks:
+      - bunker_net
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    depends_on:
+      redis_bunker:
+        condition: service_healthy
+
+  tunnel_bunker:
+    image: cloudflare/cloudflared:2026.11.0@sha256:b94b96edf2c9c4360f8879c8580cfaa99077f19c849ec595ca2f711b27d4f344
+    container_name: cloudflared_bunker
+    restart: unless-stopped
+    environment:
+      - TUNNEL_TOKEN=${CF_TUNNEL_TOKEN}
+      - TUNNEL_METRICS=localhost:20241
+    command: tunnel run
+    healthcheck:
+      test: ["CMD", "cloudflared", "tunnel", "--metrics", "localhost:20241", "ready"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    networks:
+      - bunker_net
+
+  # --- Couche Mémoire Vectorielle (RAG) ---
+  qdrant:
+    image: qdrant/qdrant:v1.20.2@sha256:d277592721d2e3b73f9b797b53cf05e6a5bb2134f6d13fdbda4ca51782afbcac
+    container_name: qdrant_bunker
+    restart: unless-stopped
+    ports: ["${LOCAL_BIND:-localhost}:6333:6333"]
+    volumes:
+      - ./qdrant_storage:/qdrant/storage
+      - ./qdrant_snapshot:/qdrant/snapshots
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/localhost/6333; printf 'GET /readyz HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' >&3; read -r line <&3; [[ $$line == *200* ]]"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    networks:
+      - bunker_net
+
+  # --- Moteur de Recherche Anonyme ---
+  searxng:
+    image: ghcr.io/searxng/searxng:2026.11.15-2d500cb6b@sha256:932f69dca010db9880bddebb2171f05d8e1a25d04a59149ff65409993d680024
+    container_name: searxng_bunker
+    restart: unless-stopped
+    ports: ["${LOCAL_BIND:-localhost}:8888:8080"]
+    volumes:
+      - ./searxng_config:/etc/searxng:ro
+    environment:
+      - SEARXNG_SECRET=${SEARXNG_SECRET:?Secret SearXNG requis}
+      - SEARXNG_SETTINGS_PATH=/etc/searxng/settings.yml
+    depends_on:
+      redis_bunker:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:8080/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    networks:
+      - bunker_net
+
+  # --- Couche Surveillance & Logs Temps Réel ---
+  dozzle:
+    image: amir20/dozzle:v11.4.3@sha256:244f218c876d6ed766277e71a537f34bfb2c01829e1927737e3673a8327deeb8
+    container_name: dozzle_bunker
+    restart: unless-stopped
+    ports: ["${LOCAL_BIND:-localhost}:8082:8080"]
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./dozzle_data:/data
+    healthcheck:
+      test: ["CMD", "/dozzle", "healthcheck"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    networks:
+      - bunker_net
+
+  tailscale:
+    image: tailscale/tailscale:v1.104.7@sha256:72c1e19e0aedca96b8533bbb0b4368564410ff20b17e53b804eb6c1f04a31be4
+    container_name: tailscale_bunker
+    hostname: ${TS_HOSTNAME:-bunker-gateway}
+    network_mode: host
+    environment:
+      - TS_AUTHKEY=${TS_AUTHKEY}
+      - TS_STATE_DIR=/var/lib/tailscale
+    volumes:
+      - ./tailscale_data:/var/lib/tailscale
+      - /dev/net/tun:/dev/net/tun
+    cap_add:
+      - net_admin
+      - sys_module
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "tailscale ip -4 >/dev/null"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+  orioris_capture:
+    group_add:
+      - "1000"
+    environment:
+      CAPTURE_VAULT_READER_GID: "1000"
+      CAPTURE_AI_ENABLED: "true"
+      CAPTURE_AI_BASE_URL: "http://localhost:4000/v1"
+      CAPTURE_AI_MODEL: "bunker-fast"
+      CAPTURE_AI_KEY_FILE: "/state/litellm-brief.key"
+    build:
+      context: "../orioris-capture"
+    container_name: orioris_capture_bridge
+    network_mode: "service:tailscale"
+    depends_on:
+      tailscale:
+        condition: service_healthy
+    volumes:
+      - ./orioris_capture_state:/state
+      - "${PATH_OBSIDIAN}:/vault"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8765/', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  db_bunker:
+    image: postgres:16.16-alpine@sha256:81e77a4833487b8132fe4b00bedd39dc3f74b8641e387f19312a48f7de218c2e
+    container_name: postgres_bunker
+    restart: unless-stopped
+    environment:
+      - POSTGRES_USER=${POSTGRES_USER:-n8n_user}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?Mot de passe requis}
+      - POSTGRES_DB=${POSTGRES_DB:-n8n_database}
+    volumes:
+      - ./postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-n8n_user} -d $${POSTGRES_DB:-n8n_database}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - bunker_net
+
+  pgadmin:
+    image: dpage/pgadmin4:9.19@sha256:3591b3d02910dcd817dec6fcaa681c278ba6966945283dd0ea0042731c330c83
+    container_name: pgadmin_bunker
+    restart: unless-stopped
+    ports:
+      - "${LOCAL_BIND:-localhost}:5050:80"
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL:?Email requis}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD:?Mot de passe requis}
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    healthcheck:
+      test: ["CMD", "/venv/bin/python3", "-B", "-c", "import urllib.request; r=urllib.request.urlopen('http://localhost/misc/ping',timeout=5); assert r.status==200 and r.read().strip()==b'PING'"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    networks:
+      - bunker_net
+
+  redis_bunker:
+    image: redis:7.4.12-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+    container_name: redis_bunker
+    restart: unless-stopped
+    networks:
+      - bunker_net
+    command: ["redis-server", "--maxmemory", "256mb", "--maxmemory-policy", "volatile-lfu"]
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -q PONG"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  redisinsight_bunker:
+    image: redis/redisinsight:3.8.0@sha256:b5e19ee240abef6edb435871b90ff8a210995422e8e018ab61c0339d318a1f84
+    container_name: redisinsight_bunker
+    restart: unless-stopped
+    ports: ["${LOCAL_BIND:-localhost}:8001:5540"]
+    volumes:
+      - ./redisinsight_data:/data
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:5540/api/health/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    networks:
+      - bunker_net
+    depends_on:
+      redis_bunker:
+        condition: service_healthy
+
+  open_webui:
+    image: ghcr.io/open-webui/open-webui:v0.13.3@sha256:46b59158e6558eeb980bc828e0f1b30238ad24d82ed84d5e5eda1dab2a082f14
+    container_name: open_webui_bunker
+    restart: unless-stopped
+    ports: ["${LOCAL_BIND:-localhost}:3005:8080"]
+    volumes:
+      - ./open_webui_data:/app/backend/data
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      - OPENAI_API_BASE_URL=http://litellm_bunker:4000/v1
+      - OPENAI_API_KEY=${OPENAI_API_KEY_MOCK}
+      - WEBUI_AUTH=True
+      - ENABLE_WEB_SEARCH=True
+      - WEB_SEARCH_ENGINE=searxng
+      - WEB_SEARCH_CONCURRENT_REQUESTS=1
+      - SEARXNG_QUERY_URL=http://searxng_bunker:8080/search?q=<query>&format=json
+      - BUNKER_QDRANT_URL=http://qdrant_bunker:6333
+      - BUNKER_VAULT_COLLECTION=vault-cerveau
+    networks:
+      - bunker_net
+    healthcheck:
+      test: ["CMD-SHELL", "curl --silent --fail http://localhost:$${PORT:-8080}/health | jq -ne 'input.status == true' || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    depends_on:
+      litellm:
+        condition: service_healthy
+
+  agent_veille:
+    build:
+      context: ./agent_veille
+      dockerfile: Dockerfile
+    image: orioris-bobby-restored:20261023
+    container_name: agent_veille_bunker
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "/app/entrypoint.sh"]
+    volumes:
+      - ./docker-compose.yml:/bunker_root/docker-compose.yml:ro
+      - ./agent_veille:/app/agent_veille:ro
+      - ./n8n_reception:/app/reception
+      - ./searxng_config:/bunker_root/searxng_config:ro
+      - ./litellm_config:/bunker_root/litellm_config:ro
+      - ./obsidian_bunker:/obsidian_vault
+    networks:
+      - bunker_net
+      - bobby_tools
+    environment:
+      LITELLM_URL: "http://litellm_bunker:4000"
+      PYTHONUNBUFFERED: "1"
+      CREWAI_TELEMETRY_OPT_OUT: "true"
+      BUNKER_API_KEY: "${BUNKER_API_KEY}"
+      BOBBY_MODEL: "${BOBBY_MODEL}"
+      DATABASE_URL: ${BOBBY_DATABASE_URL:?DSN Bobby dédié requis}
+      BOBBY_AUDIT_ENABLED: "false"
+      BOBBY_REQUESTS_ENABLED: "true"
+      BOBBY_GUETTEUR_ENABLED: "false"
+      PYTHONDONTWRITEBYTECODE: "1"
+      BOBBY_DOCKER_BROKER_URL: http://bobby_docker_broker:8099
+      BOBBY_DOCKER_BROKER_TOKEN: ${BOBBY_DOCKER_BROKER_TOKEN:?Secret broker requis}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    depends_on:
+      litellm:
+        condition: service_healthy
+      db_bunker:
+        condition: service_healthy
+      n8n:
+        condition: service_healthy
+
+  agent_tracker_bunker:
+    build:
+      context: ./agent_tracker
+      dockerfile: Dockerfile
+    container_name: agent_tracker_bunker
+    restart: unless-stopped
+    ports:
+      - "${LOCAL_BIND:-localhost}:8000:8000"
+    environment:
+      - TRACKER_API_KEY=${BUNKER_API_KEY}
+      - TRACKER_MODEL=${TRACKER_MODEL:-bunker-fast}
+      - TRACKER_LLM_BASE_URL=http://litellm_bunker:4000/v1
+      - TRACKER_JOURNAL_PATH=/obsidian_vault/00_INBOX/journal.md
+      - TRACKER_STATE_DB=/app/data/tracker_state.sqlite3
+      - TRACKER_ALLOWED_CHAT_IDS=${TRACKER_ALLOWED_CHAT_IDS}
+    volumes:
+      - ./n8n_reception:/app/reception
+      - ./obsidian_bunker:/obsidian_vault
+      - tracker_state:/app/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 45s
+    networks:
+      - bunker_net
+
+  homeassistant:
+    image: ghcr.io/home-assistant/home-assistant:2026.11.2@sha256:493a07e8f6530fc640223f4a0a5248f20a61ca2f718bb1d31efbf08a2c5ea28f
+    container_name: homeassistant_bunker
+    profiles: [homeassistant]
+    restart: unless-stopped
+    stop_grace_period: 60s
+    ports: ["${LOCAL_BIND:-localhost}:8123:8123"]
+    environment:
+      TZ: ${TZ:-Europe/Paris}
+    volumes:
+      - homeassistant_config:/config
+    networks: [homeassistant_net]
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8123/manifest.json', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+
+  rclone:
+    image: rclone/rclone:1.76.0@sha256:7cbeec24a44f206067597c0368be4de90ae19a64d5113c7d1938bd737a81e466
+    profiles: [backup-tools]
+    restart: "no"
+    command: [version]
+    environment:
+      RCLONE_CONFIG: /config/rclone/rclone.conf
+    volumes:
+      - type: bind
+        source: ./ops/backups/private/rclone
+        target: /config/rclone
+        bind: {create_host_path: false}
+    networks: [backup_net]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs: [/tmp:size=32m]
+
+  restic:
+    image: orioris-restic:0.19.1-rclone1.76.0
+    build:
+      context: ./ops/backups
+      dockerfile: Dockerfile.restic
+    profiles: [backup-tools]
+    restart: "no"
+    command: [snapshots]
+    environment:
+      RESTIC_REPOSITORY: ${RESTIC_REPOSITORY:-rclone:remote:ORIORIS_BACKUPS}
+      RESTIC_PASSWORD_FILE: /run/secrets/restic-password.txt
+      RESTIC_CACHE_DIR: /cache
+      RCLONE_CONFIG: /config/rclone/rclone.conf
+      RCLONE_TPSLIMIT: "4"
+      RCLONE_TRANSFERS: "2"
+      TZ: ${TZ:-Europe/Paris}
+    volumes:
+      - type: bind
+        source: ./ops/backups/private/rclone
+        target: /config/rclone
+        bind: {create_host_path: false}
+      - type: bind
+        source: ./ops/backups/private/secrets
+        target: /run/secrets
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: ${BACKUP_DOCUMENTS_PATH:-./data/documents}
+        target: /source/Documents
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: ${BACKUP_DRIVE_PATH:-./data/drive}
+        target: /source/Drive
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: ${PATH_OBSIDIAN}
+        target: /source/Vault
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: ./_maintenance_backups/exports
+        target: /source/exports
+        read_only: true
+        bind: {create_host_path: false}
+      - ./ops/backups/restic-excludes.txt:/etc/restic/excludes.txt:ro
+      - type: bind
+        source: ./_maintenance_backups/restic-restore
+        target: /restore
+        bind: {create_host_path: false}
+      - restic_cache:/cache
+    networks: [backup_net]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs: [/tmp:size=64m]
+
+volumes:
+  n8n_data:
+    external: true
+  tracker_state: {}
+  sandbox_tls: {}
+  pgadmin_data: {}
+  homeassistant_config: {}
+  restic_cache: {}
+  bobby_restart_approvals:
+    name: bunker_ia_bobby_restart_approvals
