@@ -146,17 +146,13 @@ button {
 }
 
 .hub-brand-mark {
-    width: 32px;
-    height: 32px;
-    border-radius: 8px;
-    background: linear-gradient(135deg, var(--hub-accent), #ea580c);
-    color: #ffffff;
-    font-weight: 800;
-    font-size: 0.95rem;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: 0 3px 10px rgba(249, 115, 22, 0.28);
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    object-fit: cover;
+    display: block;
+    flex-shrink: 0;
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.25);
 }
 
 .hub-brand-text {
@@ -254,6 +250,10 @@ button {
     cursor: pointer;
     white-space: nowrap;
     transition: all 0.18s ease;
+}
+
+.hub-btn[hidden] {
+    display: none !important;
 }
 
 .hub-btn:hover {
@@ -1680,7 +1680,7 @@ n8n-demo {
 .chat-avatar {
     width: 30px;
     height: 30px;
-    border-radius: 50%;
+    border-radius: 9px;
     object-fit: cover;
     border: 1px solid #475569;
 }
@@ -2031,34 +2031,35 @@ n8n-demo {
     right: 18px;
     width: 56px;
     height: 56px;
-    border-radius: 50%;
+    border-radius: 15px;
     background: #0f172a;
-    border: 2px solid var(--hub-accent);
+    border: 2px solid rgba(56, 189, 248, 0.55);
     box-shadow: 0 8px 24px rgba(15, 23, 42, 0.35);
     z-index: 1001;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 3px;
+    padding: 0;
     cursor: pointer;
-    transition: transform 0.18s ease;
+    transition: transform 0.18s ease, border-color 0.18s ease;
 }
 
 .ia-fab:hover {
     transform: scale(1.06);
+    border-color: var(--hub-accent);
 }
 
 .ia-fab img {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    border-radius: 50%;
+    border-radius: 13px;
 }
 
 .ia-status-dot {
     position: absolute;
-    top: -2px;
-    right: -2px;
+    top: -4px;
+    right: -4px;
     width: 14px;
     height: 14px;
     border-radius: 50%;
@@ -2086,7 +2087,7 @@ n8n-demo {
 
 .ia-fab-tooltip {
     position: absolute;
-    bottom: 64px;
+    bottom: 66px;
     right: 0;
     white-space: nowrap;
     background: #0f172a;
@@ -2098,12 +2099,29 @@ n8n-demo {
     border: 1px solid #334155;
     box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
     opacity: 0;
+    visibility: hidden;
     pointer-events: none;
     transition: opacity 0.16s ease;
 }
 
-.ia-fab:hover .ia-fab-tooltip {
-    opacity: 1;
+@media (hover: hover) and (pointer: fine) {
+    .ia-fab:not(.is-chat-open):hover .ia-fab-tooltip {
+        opacity: 1;
+        visibility: visible;
+    }
+}
+
+.ia-fab.is-chat-open .ia-fab-tooltip,
+body.chat-open .ia-fab-tooltip {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+}
+
+@media (hover: none), (pointer: coarse) {
+    .ia-fab-tooltip {
+        display: none !important;
+    }
 }
 
 /* ==========================================================================

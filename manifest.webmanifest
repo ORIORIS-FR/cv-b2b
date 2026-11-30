@@ -1,0 +1,26 @@
+{
+  "id": "/",
+  "name": "Patrice Vayne · ORIORIS Hub",
+  "short_name": "CV ORIORIS",
+  "description": "CV B2B interactif, preuves vérifiables, workflows n8n, Bunker Docker Zero Trust et Assistant RAG ORIORIS.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "lang": "fr",
+  "icons": [
+    {
+      "src": "assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

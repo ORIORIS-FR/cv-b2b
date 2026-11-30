@@ -17,6 +17,15 @@
     <meta name="twitter:title" content="Patrice Vayne · ORIORIS Hub — Consultant Change Management &amp; IA Agentique">
     <meta name="twitter:description" content="Hub B2B interactif et CV de Patrice Vayne : Change Management, Customer Success, IA agentique, workflows n8n, infrastructure Docker Zero Trust et preuves vérifiées.">
     <meta name="twitter:image" content="https://cv.orioris.com/banniere_orioris.jpg">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="CV ORIORIS">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
+    <link rel="icon" href="favicon.ico" sizes="any">
+    <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png">
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -59,7 +68,7 @@
     <header id="hub-header" class="hub-nav no-print">
         <div class="hub-nav-inner">
             <a href="#cv" class="hub-brand" aria-label="Retour au CV A4">
-                <span class="hub-brand-mark" aria-hidden="true">O</span>
+                <img src="assets/icons/icon-192.png" alt="" class="hub-brand-mark" width="34" height="34" aria-hidden="true">
                 <span class="hub-brand-text">
                     <strong>Patrice Vayne</strong>
                     <small>cv.orioris.com</small>
@@ -90,6 +99,10 @@
             </nav>
 
             <div class="hub-actions">
+                <button type="button" id="btn-install-pwa" class="hub-btn hub-btn-primary" hidden title="Installer l'application CV ORIORIS" aria-label="Installer l'application">
+                    <i class="fas fa-download" aria-hidden="true"></i>
+                    <span class="hub-btn-label">Installer</span>
+                </button>
                 <button type="button" id="color-mode-btn" class="hub-btn hub-btn-ghost" title="Basculer le mode clair / sombre" aria-label="Basculer le mode clair / sombre">
                     <i class="fas fa-moon" aria-hidden="true"></i>
                     <span class="hub-btn-label">Sombre</span>
@@ -399,7 +412,7 @@
     <aside id="ai-panel" class="chat-widget no-print" aria-label="Assistant ORIORIS" aria-hidden="true">
         <div class="chat-header">
             <div class="chat-brand">
-                <img src="logo-ia-github.webp" alt="Assistant ORIORIS" class="chat-avatar" loading="lazy" decoding="async">
+                <img src="assets/icons/icon-192.png" alt="Assistant ORIORIS" class="chat-avatar" loading="lazy" decoding="async">
                 <div class="chat-title-group">
                     <strong>Assistant ORIORIS</strong>
                     <span>Copilote de visite · RAG CV</span>
@@ -436,10 +449,10 @@
         </div>
     </aside>
 
-    <button type="button" id="ia-toggle-btn" class="ia-fab no-print" aria-label="Ouvrir l'Assistant ORIORIS">
-        <img src="logo-ia-github.webp" alt="Assistant CV ORIORIS" loading="lazy" decoding="async">
+    <button type="button" id="ia-toggle-btn" class="ia-fab no-print" aria-label="Ouvrir l'Assistant IA" aria-expanded="false">
+        <img src="assets/icons/icon-192.png" alt="Assistant CV ORIORIS" loading="lazy" decoding="async">
         <span id="ia-status-dot" class="ia-status-dot status-ok" title="IA Opérationnelle"></span>
-        <span class="ia-fab-tooltip">Poser une question sur mon parcours</span>
+        <span class="ia-fab-tooltip">Assistant IA · Interroger le CV</span>
     </button>
 
     <!-- ================= SCRIPTS EN FIN DE BODY ================= -->

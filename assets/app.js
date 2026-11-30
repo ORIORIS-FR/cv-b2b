@@ -2034,10 +2034,18 @@
 
     function setChatOpen(open) {
         const panel = document.getElementById('ai-panel');
+        const fab = document.getElementById('ia-toggle-btn');
         if (!panel) return;
         panel.classList.toggle('is-open', open);
         panel.style.display = open ? 'flex' : 'none';
         panel.setAttribute('aria-hidden', String(!open));
+        document.body.classList.toggle('chat-open', open);
+
+        if (fab) {
+            fab.classList.toggle('is-chat-open', open);
+            fab.setAttribute('aria-expanded', String(open));
+            if (open) fab.blur();
+        }
 
         if (open && !panel.dataset.openTracked) {
             panel.dataset.openTracked = 'true';
@@ -2335,6 +2343,49 @@
         window.print();
     }
 
+    function initPwa() {
+        if ('serviceWorker' in navigator && window.location.protocol !== 'file:') {
+            navigator.serviceWorker.register('./sw.js', { scope: './' }).catch((err) => {
+                console.warn('Service Worker non enregistré :', err);
+            });
+        }
+
+        const installBtn = document.getElementById('btn-install-pwa');
+        if (!installBtn) return;
+
+        const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+        if (isStandalone) {
+            installBtn.hidden = true;
+            return;
+        }
+
+        let deferredPrompt = null;
+
+        window.addEventListener('beforeinstallprompt', (event) => {
+            event.preventDefault();
+            deferredPrompt = event;
+            installBtn.hidden = false;
+        });
+
+        installBtn.addEventListener('click', async () => {
+            if (!deferredPrompt) return;
+            installBtn.disabled = true;
+            try {
+                deferredPrompt.prompt();
+                await deferredPrompt.userChoice;
+            } finally {
+                deferredPrompt = null;
+                installBtn.disabled = false;
+                installBtn.hidden = true;
+            }
+        });
+
+        window.addEventListener('appinstalled', () => {
+            deferredPrompt = null;
+            installBtn.hidden = true;
+        });
+    }
+
     /* =========================================================================
        10. PUBLIC EXPORTS & BOOTSTRAP
        ========================================================================= */
@@ -2354,6 +2405,7 @@
         setupDelegatedEvents();
         initNavigation();
         initChat();
+        initPwa();
         loadAllHubData();
         trackEvent('page_view', { target: state.activeView });
     });
