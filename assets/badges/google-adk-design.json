@@ -1,0 +1,18 @@
+{
+  "schema": "orioris-local-badge-v1",
+  "source": "credly-public-json",
+  "id": "6d609e04-de6a-43cc-abbd-33f0adb8d6d2",
+  "badgeUrl": "https://www.credly.com/badges/6d609e04-de6a-43cc-abbd-33f0adb8d6d2",
+  "title": "Engineer AI Agents with Agent Development Kit (ADK)",
+  "issuer": "Google Cloud",
+  "issuedAt": "2026-11-22",
+  "typeCategory": "Validation",
+  "description": "Complete the Engineer AI Agents with Agent Development Kit (ADK) skill badge to demonstrate skills in the following: formulating real-world language model research problems; building a simple tokenizer; preparing a dataset for training a transformer language model; running the training loop of a small language model.",
+  "skills": [
+    "AI Agents",
+    "Agent Development Kit",
+    "Large Language Models Fine-Tuning",
+    "Model Training"
+  ],
+  "imageUrl": "https://images.credly.com/images/000655a5-3837-4c38-b906-2eb9c059ab36/blob"
+}

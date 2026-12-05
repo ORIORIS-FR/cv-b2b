@@ -45,7 +45,7 @@
       "status": "Actif",
       "jsonPath": "n8n/question-cv.json",
       "problem": "Répondre aux questions des recruteurs et clients sur le parcours et l'architecture sans halluciner ni exposer de notes privées ou de HTML non filtré.",
-      "architecture": "Webhook POST CORS restreint -> validation et rate-limiting par session -> AI Agent avec Simple Memory, passerelle LiteLLM (bunker-agent) et outil vectoriel Qdrant RAG_CV (embeddings Ollama) -> réponse Markdown structurée.",
+      "architecture": "Webhook POST CORS restreint -> validation et rate-limiting par session -> AI Agent avec Simple Memory, passerelle LiteLLM (nom de modèle unifié) et outil vectoriel Qdrant RAG_CV (embeddings Ollama) -> réponse Markdown structurée.",
       "guardrails": [
         "Validation longueur (2–200 caractères) & identifiant de session",
         "Rate-limit 6 req/min et 30 req/h par session",

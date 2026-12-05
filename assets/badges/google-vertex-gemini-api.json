@@ -1,0 +1,18 @@
+{
+  "schema": "orioris-local-badge-v1",
+  "source": "credly-public-json",
+  "id": "a3c7abdb-4d29-47e6-82f9-48e6fc7a2551",
+  "badgeUrl": "https://www.credly.com/badges/a3c7abdb-4d29-47e6-82f9-48e6fc7a2551",
+  "title": "Explore Generative AI with the Vertex AI Gemini API Skill Badge",
+  "issuer": "Google Cloud",
+  "issuedAt": "2026-12-01",
+  "typeCategory": "Validation",
+  "description": "Complete the intermediate Explore Generative AI with the Vertex AI Gemini API skill badge to demonstrate skills in the following: text generation, image and video analysis for enhanced content creation, and applying function calling techniques within the Gemini API. Discover how to leverage sophisticated Gemini techniques, explore multimodal content generation, and expand the capabilities of your AI-powered projects.",
+  "skills": [
+    "Gemini",
+    "Generative AI",
+    "Python",
+    "Vertex AI"
+  ],
+  "imageUrl": "https://images.credly.com/images/9ecc031b-5f5a-418d-8397-1612c0f40fce/image.png"
+}

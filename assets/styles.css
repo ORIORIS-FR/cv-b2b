@@ -1217,6 +1217,36 @@ button {
     font-weight: 600;
 }
 
+.hub-btn-sm {
+    padding: 6px 10px;
+    font-size: 0.76rem;
+}
+
+.badge-card-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+}
+
+.badge-card-header-body {
+    min-width: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.badge-card-thumb {
+    width: 68px;
+    height: 68px;
+    object-fit: contain;
+    border-radius: 10px;
+    background: var(--hub-surface-alt);
+    border: 1px solid var(--hub-border);
+    padding: 4px;
+    flex-shrink: 0;
+}
+
 /* Pills & Credential Types */
 .hub-pill,
 .hub-cred-type {

@@ -37,7 +37,7 @@
           "exposure": "Bouclier anti-bot"
         }
       ],
-      "aiPrompt": "Comment l'architecture Zero Trust sépare-t-elle Cloudflare Tunnel et Tailscale dans le Bunker ORIORIS ?"
+      "aiPrompt": "Comment l'architecture Zero Trust sépare-t-elle Cloudflare Tunnel et Tailscale dans l'infrastructure Docker ?"
     },
     {
       "id": "orchestration-ai",
@@ -52,7 +52,7 @@
         },
         {
           "name": "LiteLLM Gateway",
-          "role": "Passerelle OpenAI-compatible unifiant l'alias bunker-agent, la rotation de clés et les bascules anti-429.",
+          "role": "Passerelle OpenAI-compatible unifiant le nom de modèle configuré, la rotation de clés et les bascules anti-429.",
           "exposure": "Réseau interne Docker"
         },
         {
@@ -66,7 +66,7 @@
           "exposure": "Réseau interne Docker"
         }
       ],
-      "aiPrompt": "Quel rôle joue LiteLLM devant n8n et Ollama dans l'infrastructure Bunker ?"
+      "aiPrompt": "Quel rôle joue LiteLLM devant n8n et Ollama dans l'infrastructure Docker ?"
     },
     {
       "id": "data-memory",
@@ -96,11 +96,11 @@
       "id": "agents-ops",
       "title": "Agents Veille, Dozzle & Observabilité",
       "color": "#7c3aed",
-      "summary": "Exécution des conteneurs d'agents autonomes (Bobby / Squad Forum), lecture des logs en temps réel via Dozzle & Docker Desktop et sauvegardes chiffrées.",
+      "summary": "Exécution des conteneurs d'agents autonomes (LangGraph & CrewAI), lecture des logs en temps réel via Dozzle & Docker Desktop et sauvegardes chiffrées.",
       "services": [
         {
-          "name": "Agent Veille (Bobby / LangGraph & Squad / CrewAI)",
-          "role": "Conteneur d'agents autonomes de veille et de diagnostic, relié à un broker Docker isolé (bobby_docker_broker sur réseau interne sans sortie directe).",
+          "name": "Agents Veille (LangGraph & CrewAI)",
+          "role": "Conteneur d'agents autonomes de veille et de diagnostic, relié à un broker Docker isolé sur réseau interne sans sortie directe.",
           "exposure": "Réseau interne Docker"
         },
         {
@@ -124,7 +124,7 @@
           "exposure": "Exécution ponctuelle isolée"
         }
       ],
-      "aiPrompt": "Comment Dozzle, Docker Desktop et le conteneur Agent Veille s'intègrent-ils dans le Bunker ?"
+      "aiPrompt": "Comment Dozzle, Docker Desktop et le conteneur Agents Veille s'intègrent-ils dans l'infrastructure Docker ?"
     }
   ]
 }

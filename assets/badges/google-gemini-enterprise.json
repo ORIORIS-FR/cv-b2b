@@ -1,0 +1,18 @@
+{
+  "schema": "orioris-local-badge-v1",
+  "source": "credly-public-json",
+  "id": "070b9b7a-eae0-4cd9-8f52-6489cf300e02",
+  "badgeUrl": "https://www.credly.com/badges/070b9b7a-eae0-4cd9-8f52-6489cf300e02",
+  "title": "Create Your First Gemini Enterprise Application",
+  "issuer": "Google Cloud",
+  "issuedAt": "2026-11-11",
+  "typeCategory": "Validation",
+  "description": "Complete the Create Your First Gemini Enterprise Application skill badge to demonstrate skills in the following: deep research agents, multi-agent ideation, and NotebookLM for focused analysis",
+  "skills": [
+    "AI Agents",
+    "Enterprise Application",
+    "Gemini",
+    "Gemini Enterprise"
+  ],
+  "imageUrl": "https://images.credly.com/images/3c923d13-42da-4765-995d-59f3030e042a/blob"
+}

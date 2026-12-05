@@ -32,7 +32,7 @@
       "visibility": "Public",
       "status": "En ligne",
       "category": "R&D & Prototypes IA",
-      "summary": "Carnet R&D public sur orioris.com documentant des réalisations concrètes : workflows n8n (Russell, NeuroKit V2 Turnstile, Agent Recherche Web, Tracker), architecture Bunker Docker et prototypes web.",
+      "summary": "Carnet R&D public sur orioris.com documentant des réalisations concrètes : workflows n8n (Russell, NeuroKit V2 Turnstile, Agent Recherche Web, Tracker), architecture Docker et prototypes web.",
       "stack": ["n8n", "RAG", "LiteLLM", "Prototypage agentique"],
       "url": "https://orioris.com/labo-ia/",
       "repoUrl": "https://github.com/ORIORIS-FR/ORIORIS-Blueprints",
@@ -78,7 +78,7 @@
     {
       "id": "orioris-capture",
       "name": "ORIORIS Capture",
-      "visibility": "Privé Bunker (vitrine d'architecture)",
+      "visibility": "Privé Docker (vitrine d'architecture)",
       "status": "Édition publique isolée à venir",
       "category": "Capture & Routage PKM",
       "summary": "Outil de capture rapide et de classification structurée d'idées, notes et signaux vers le système PKM. Une édition publique isolée sur capture.orioris.com est prévue sans lien avec le stockage privé.",
@@ -90,22 +90,22 @@
     {
       "id": "orioris-control",
       "name": "ORIORIS Control",
-      "visibility": "Privé Bunker (vitrine d'architecture)",
+      "visibility": "Privé Docker (vitrine d'architecture)",
       "status": "Actif en privé",
       "category": "Pilotage & Observabilité",
       "summary": "Interface interne d'administration et de supervision de la pile Docker auto-hébergée (état des services, quotas modèles), en complément de Dozzle et Docker Desktop pour l'analyse des logs en direct.",
       "stack": ["Docker Desktop", "Dozzle", "Tailscale Zero Trust", "Observabilité"],
       "url": null,
       "repoUrl": "https://github.com/ORIORIS-FR/orioris-infra-docker",
-      "aiPrompt": "Comment ORIORIS Control, Dozzle et Docker Desktop assurent-ils l'observabilité du Bunker ?"
+      "aiPrompt": "Comment ORIORIS Control, Dozzle et Docker Desktop assurent-ils l'observabilité de l'infrastructure Docker ?"
     },
     {
       "id": "russell-ia",
       "name": "Directeur IA Russell & Veille Agentique",
-      "visibility": "Privé Bunker (vitrine d'architecture)",
+      "visibility": "Privé Docker (vitrine d'architecture)",
       "status": "Vitrine & démo n8n publiées",
       "category": "Orchestration Multi-Agents",
-      "summary": "Orchestrateur multi-agents sous n8n (Telegram, PostgreSQL, LiteLLM, Qdrant) déléguant à des sous-agents spécialisés dont la Recherche Web. Page dédiée et démos n8n publiées sur le Labo IA ; exécution privée dans le Bunker.",
+      "summary": "Orchestrateur multi-agents sous n8n (Telegram, PostgreSQL, LiteLLM, Qdrant) déléguant à des sous-agents spécialisés dont la Recherche Web. Page dédiée et démos n8n publiées sur le Labo IA ; exécution privée en environnement Docker.",
       "stack": ["n8n", "LiteLLM", "Qdrant", "Multi-Agents", "RAG"],
       "url": "https://orioris.com/labo-ia/directeur-ia-russell-n8n",
       "repoUrl": "https://github.com/ORIORIS-FR/russell-rag-workflows",
@@ -114,7 +114,7 @@
     {
       "id": "agent-tracker",
       "name": "Agent Tracker",
-      "visibility": "Privé Bunker (vitrine d'architecture)",
+      "visibility": "Privé Docker (vitrine d'architecture)",
       "status": "Code public + fiche Labo IA",
       "category": "Supervision & Microservice FastAPI",
       "summary": "Microservice Python/FastAPI et SQLite recevant des saisies courtes via passerelle Telegram n8n, avec gestion déterministe des relances programmées et garde-fous documentés sur le Labo IA.",
@@ -126,7 +126,7 @@
     {
       "id": "chronodrive-mcp",
       "name": "Chronodrive MCP",
-      "visibility": "Privé Bunker (vitrine d'architecture)",
+      "visibility": "Privé Docker (vitrine d'architecture)",
       "status": "Expérimental (MCP)",
       "category": "Connecteur MCP",
       "summary": "Serveur Model Context Protocol (MCP) expérimental exposant des outils structurés et bornés à un agent pour automatiser des requêtes métier ciblées.",

@@ -7,7 +7,7 @@
       "repo": "ORIORIS-FR/cv-b2b",
       "repoUrl": "https://github.com/ORIORIS-FR/cv-b2b",
       "url": "https://cv.orioris.com",
-      "role": "Hub B2B interactif : CV A4 imprimable, preuves et certifications vérifiées, workflows n8n interactifs, architecture Bunker, études de cas et copilote RAG factuel.",
+      "role": "Hub B2B interactif : CV A4 imprimable, preuves et certifications vérifiées, workflows n8n interactifs, architecture Docker, études de cas et copilote RAG factuel.",
       "status": "Actif",
       "securityBoundary": "Hébergement statique GitHub Pages sans secrets ni cookies traceurs ; communications sortantes limitées aux deux webhooks n8n publics avec assainissement DOMPurify."
     },
@@ -39,11 +39,11 @@
       "url": null,
       "role": "Future interface web publique de capture rapide (notes, idées, signaux) adaptée de l'architecture PKM ORIORIS pour un usage démonstrateur.",
       "status": "À venir — édition publique isolée",
-      "securityBoundary": "Conçue comme édition publique strictement isolée, sans accès au coffre Obsidian privé ni aux flux internes du Bunker."
+      "securityBoundary": "Conçue comme édition publique strictement isolée, sans accès au coffre Obsidian privé ni aux flux internes Docker."
     },
     {
-      "id": "bunker-prive",
-      "domain": "Bunker privé (hors exposition publique)",
+      "id": "docker-prive",
+      "domain": "Infrastructure Docker privée (hors exposition publique)",
       "repo": "ORIORIS-FR/orioris-infra-docker",
       "repoUrl": "https://github.com/ORIORIS-FR/orioris-infra-docker",
       "url": null,

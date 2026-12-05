@@ -32,7 +32,7 @@ npx serve .
 ```
 
 Ouvrez ensuite `http://localhost:8080` et testez :
-1. Le chargement sans erreur de chaque onglet (`#cv`, `#badges`, `#workflows`, `#bunker`, `#cases`, `#applis`, `#sous-le-capot`).
+1. Le chargement sans erreur de chaque onglet (`#cv`, `#badges`, `#workflows`, `#docker`, `#applis`) ainsi que le tiroir « Sous le capot » de l'assistant IA.
 2. Le basculement Clair / Sombre (y compris sur les composants `<n8n-demo>`).
 3. L'aperçu d'impression **PDF CV** et **PDF Badges + QR**.
 
@@ -66,12 +66,59 @@ Ouvrez [`data/badges.json`](../data/badges.json) et ajoutez un objet dans le tab
 - **`credentialType`** (pilote les pastilles visuelles et le filtre « Nature de preuve ») :
   - `"Parcours certifiant"`
   - `"Certificat"`
-  - `"Badge"`
-  - `"Lab"`
-  - `"Exercice pratique"`
-  - `"Module"`
+  - `"Skill Badge"`
 - **Preuve sans lien public externe** (ex. module suivi localement) : mettez `"proofUrl": null` et `"proofLabel": "Attestation locale"`. L'interface affichera automatiquement un texte non cliquable au lieu d'un lien cassé.
-- **Annexe PDF + QR** : pensez à mettre à jour `"updatedAt": "AAAA-MM-JJ"` en haut de `data/badges.json`. L'annexe PDF synthétise automatiquement jusqu'à 5 éléments par plateforme (les éléments avec `"highlight": true` remontent en priorité).
+- **Annexe PDF + QR** : pensez à mettre à jour `"updatedAt": "AAAA-MM-JJ"` en haut de `data/badges.json`. L'annexe PDF synthétise les parcours et badges de compétences sans afficher de compteurs quantitatifs.
+
+### 2.1 Héberger et mettre à jour les badges en local (`assets/badges/` + `scripts/sync-badges.py`)
+
+Le hub affiche automatiquement la vignette du badge et un bouton **JSON Open Badge** lorsque des fichiers locaux sont déclarés dans [`data/badges.json`](../data/badges.json) via deux champs optionnels :
+
+- `"badgeImage"` : chemin relatif vers le visuel local (`assets/badges/<id>.png`, `.webp` ou `.jpg`).
+- `"localBadgeJson"` : chemin relatif vers la preuve JSON locale (`assets/badges/<id>.json`).
+
+#### Quels formats télécharger selon la plateforme ?
+
+| Plateforme | Formats à télécharger | Où cliquer |
+| :--- | :--- | :--- |
+| **Accredible** *(n8n Academy, OpenAI Academy une fois un parcours complet validé)* | **`PNG — Open Badge 3.0`** + **`JSON — Open Badge 3.0`** | Menu *Download badge as* (inutile de prendre *PNG Open Badge 2.0*, *PDF* ou *W3C Verified Credential* en doublon) |
+| **Credly** *(Google Cloud Skill Badges uniquement — hors Completion Badges)* | Automatique via script *(recommandé)* ou **`Download Badge`** (PNG) | Recommandé : exécuter `python scripts/sync-badges.py`. Manuel : *Share your badge → Publish → Download Badge* |
+
+#### Où déposer les fichiers et comment les nommer ?
+
+Déposez les fichiers dans [`assets/badges/`](../assets/badges/) en utilisant l'`id` de l'entrée dans `data/badges.json` :
+
+- Parcours & certificats **n8n Academy** déjà déclarés :
+  - `n8n-foundations.png` & `n8n-foundations.json`
+  - `n8n-103.png` & `n8n-103.json`
+  - `n8n-102.png` & `n8n-102.json`
+  - `n8n-101.png` & `n8n-101.json`
+  - `n8n-qs101.png` & `n8n-qs101.json`
+
+> **Note** : si vous déposez un `.json` Open Badge 3.0 Accredible avec son nom d'origine, [`scripts/sync-badges.py`](../scripts/sync-badges.py) sait aussi le rapprocher par URL ou par titre, nettoyer les éventuels champs privés et mettre à jour `data/badges.json`.
+
+#### Procédure complète de mise à jour locale
+
+1. **Synchroniser Credly et lier les fichiers locaux** :
+   ```bash
+   # Récupère les nouveaux Skill Badges Credly (PNG + JSON nettoyé) + scanne assets/badges/
+   python scripts/sync-badges.py
+
+   # Ou en mode hors-ligne après un dépôt manuel Accredible dans assets/badges/
+   python scripts/sync-badges.py --local-only
+   ```
+   > **Confidentialité** : le script supprime automatiquement toute adresse e-mail ou empreinte privée (`email`, `identityHash`, `salt`) avant publication sur ce dépôt public.
+2. **Tester le rendu localement** :
+   ```bash
+   python -m http.server 8080
+   ```
+   Puis vérifier `#badges` et les boutons `JSON Open Badge` sur `http://localhost:8080`.
+3. **Valider les JSON et publier** :
+   ```bash
+   git add assets/badges data/badges.json
+   git commit -m "chore(badges): mise à jour des badges locaux"
+   git push origin main
+   ```
 
 ---
 
@@ -180,7 +227,7 @@ Ajoutez une entrée dans `"domains"` :
 
 > **Note technique** :
 > - Si le sous-domaine n'est pas encore en ligne (comme `capture.orioris.com`) ou s'il s'agit d'une frontière privée non exposée, mettez `"url": null` afin qu'aucun bouton cassé « Ouvrir le domaine » ne soit affiché.
-> - `assets/app.js` détecte automatiquement les frontières privées ou isolées via le motif `/bunker|priv|isol/i` appliqué à `domain`, `status` et `securityBoundary`. Pour un domaine **public actif** (`status: "Actif"`), évitez ces sous-chaînes dans `securityBoundary` (préférez par exemple *« séparé de l'infrastructure interne et des documents confidentiels »*).
+> - `assets/app.js` détecte automatiquement les frontières privées ou isolées via le motif `/docker.*priv|priv|isol/i` appliqué à `domain`, `status` et `securityBoundary`. Pour un domaine **public actif** (`status: "Actif"`), évitez ces sous-chaînes dans `securityBoundary` (préférez par exemple *« séparé de l'infrastructure interne et des documents confidentiels »*).
 
 ### Ajouter une application (`data/apps.json`)
 
@@ -201,7 +248,7 @@ Ajoutez une entrée dans `"items"` :
 }
 ```
 
-- Pour une vitrine d'architecture non exposée sur Internet, utilisez `"visibility": "Privé Bunker (vitrine d'architecture)"` et `"url": null`.
+- Pour une vitrine d'architecture non exposée sur Internet, utilisez `"visibility": "Privé Docker (vitrine d'architecture)"` et `"url": null`.
 
 ---
 
@@ -221,11 +268,13 @@ Pour garantir la sécurité anti-XSS, l'agent RAG ne génère jamais de HTML ni 
 
 ## 8. Checklist de validation avant commit
 
-Exécutez une validation syntaxique de tous les fichiers JSON avant tout commit :
+Exécutez une validation syntaxique de tous les fichiers JSON (y compris les preuves dans `assets/badges/`) et du script Python avant tout commit :
 
 ```bash
+python -m py_compile scripts/sync-badges.py
 node -e "
 const fs = require('fs');
+const path = require('path');
 const files = [
   'data/badges.json',
   'data/workflows.json',
@@ -236,16 +285,24 @@ const files = [
   'data/under-the-hood.json',
   'n8n/question-cv.json',
   'n8n/cv-event.json',
-  'n8n/RAG_TEST.json'
+  'n8n/RAG_TEST.json',
+  'manifest.webmanifest'
 ];
 for (const f of files) {
   JSON.parse(fs.readFileSync(f, 'utf8'));
   console.log('OK:', f);
 }
+for (const entry of fs.readdirSync('assets/badges')) {
+  if (entry.endsWith('.json')) {
+    const p = path.join('assets/badges', entry);
+    JSON.parse(fs.readFileSync(p, 'utf8'));
+    console.log('OK:', p);
+  }
+}
 "
 ```
 
 Vérifiez ensuite :
-- [ ] Aucun secret, mot de passe, paramètre d'URL privé, IP interne, port privé, hôte Tailscale ou chemin local dans les fichiers modifiés.
+- [ ] Aucun secret, mot de passe, e-mail privé, paramètre d'URL privé, IP interne, port privé, hôte Tailscale ou chemin local dans les fichiers modifiés (ni dans `assets/badges/*.json`).
 - [ ] `git status` ne contient que les fichiers prévus.
 - [ ] Tous les onglets et les exports PDF (CV + Annexe QR) ont été vérifiés via un serveur HTTP local.

@@ -1,0 +1,18 @@
+{
+  "schema": "orioris-local-badge-v1",
+  "source": "credly-public-json",
+  "id": "5f08a274-437f-4f8f-84c5-148ead494840",
+  "badgeUrl": "https://www.credly.com/badges/5f08a274-437f-4f8f-84c5-148ead494840",
+  "title": "Set Up an App Dev Environment on Google Cloud Skill Badge",
+  "issuer": "Google Cloud",
+  "issuedAt": "2026-11-29",
+  "typeCategory": "Validation",
+  "description": "Complete the Set Up an App Dev Environmen on Google Cloud skill badge to demonstrate skills in the following: how to build and connect storage-centric cloud infrastructure using the basic capabilities of the of the following technologies: Cloud Storage, Identity and Access Management, Cloud Functions, and Pub/Sub.",
+  "skills": [
+    "Cloud Functions",
+    "Cloud Storage",
+    "IAM",
+    "Monitoring"
+  ],
+  "imageUrl": "https://images.credly.com/images/42326d44-14ff-4eda-b9c5-7d8f12919253/image.png"
+}

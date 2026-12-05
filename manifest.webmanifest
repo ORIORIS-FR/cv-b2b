@@ -2,7 +2,7 @@
   "id": "/",
   "name": "Patrice Vayne · ORIORIS Hub",
   "short_name": "CV ORIORIS",
-  "description": "CV B2B interactif, preuves vérifiables, workflows n8n, Bunker Docker Zero Trust et Assistant RAG ORIORIS.",
+  "description": "CV B2B interactif, preuves vérifiables, workflows n8n, Infrastructure Docker Zero Trust et Assistant RAG ORIORIS.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

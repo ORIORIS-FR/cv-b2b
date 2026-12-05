@@ -1,0 +1,18 @@
+{
+  "schema": "orioris-local-badge-v1",
+  "source": "credly-public-json",
+  "id": "0815930e-e422-433f-99fd-a62dd48f023a",
+  "badgeUrl": "https://www.credly.com/badges/0815930e-e422-433f-99fd-a62dd48f023a",
+  "title": "Deploy Multi-Agent Architectures",
+  "issuer": "Google Cloud",
+  "issuedAt": "2026-12-01",
+  "typeCategory": "Validation",
+  "description": "Complete the Deploy Multi-Agent Architectures skill badge to demonstrate skills in the following: building multi-agent systems with ADK, connecting agents with the Agent-to-Agent (A2A) protocol, integrating external tools using the Model Context Protocol (MCP), and deploying a complete multi-agent solution to Agent Engine.",
+  "skills": [
+    "AI Agents",
+    "Agent Development Kit",
+    "Authentication Protocols",
+    "Model Context Protocol"
+  ],
+  "imageUrl": "https://images.credly.com/images/5b442afe-30bb-441f-a900-e78910db2116/blob"
+}

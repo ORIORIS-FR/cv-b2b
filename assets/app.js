@@ -11,20 +11,21 @@
     const CV_THEME_STORAGE_KEY = 'orioris-cv-theme';
     const SESSION_STORAGE_KEY = 'orioris-cv-session-id';
 
-    const VALID_VIEWS = ['cv', 'badges', 'workflows', 'bunker', 'applis'];
+    const VALID_VIEWS = ['cv', 'badges', 'workflows', 'docker', 'applis'];
     const VALID_CV_THEMES = ['modern', 'classic', 'impact'];
 
-    const LINK_TOKEN_PATTERN = /\[\[LINK:(cv|badges|workflows|bunker|cases|applis|sous-le-capot|compose|git|orioris|labo_ia|neurokit|neurokit_v2|russell|molecules|cockpit|preuves|archives|assessfirst|gdev|google_skills|n8n_wallet|openai_wallet|credly)\]\]/gi;
+    const LINK_TOKEN_PATTERN = /\[\[LINK:(cv|badges|workflows|docker|bunker|cases|applis|sous-le-capot|compose|git|orioris|labo_ia|neurokit|neurokit_v2|russell|molecules|cockpit|preuves|archives|assessfirst|gdev|google_skills|n8n_wallet|openai_wallet|credly)\]\]/gi;
 
     const ANSWER_LINKS = Object.freeze({
         cv: { label: 'CV A4', view: 'cv', internal: true },
         badges: { label: 'Badges & Preuves', view: 'badges', internal: true },
         workflows: { label: 'Workflows n8n', view: 'workflows', internal: true },
-        bunker: { label: 'Bunker Docker & Cas', view: 'bunker', internal: true },
-        cases: { label: 'Études de cas (Bunker)', view: 'bunker', itemId: 'bunker-cases-section', internal: true },
+        docker: { label: 'Docker & Cas', view: 'docker', internal: true },
+        bunker: { label: 'Docker & Cas', view: 'docker', internal: true },
+        cases: { label: 'Études de cas (Docker)', view: 'docker', itemId: 'docker-cases-section', internal: true },
         applis: { label: 'Applis & ORIORIS', view: 'applis', internal: true },
         'sous-le-capot': { label: 'Sous le capot (IA)', hood: true, internal: true },
-        compose: { label: 'docker-compose anonymisé', view: 'bunker', itemId: 'bunker-compose-preview', internal: true },
+        compose: { label: 'docker-compose anonymisé', view: 'docker', itemId: 'docker-compose-preview', internal: true },
         git: { label: 'Dépôts GitHub', href: 'https://git.orioris.com', event: 'click_git', internal: false },
         orioris: { label: 'Projet ORIORIS', href: 'https://orioris.com', event: 'click_orioris', internal: false },
         labo_ia: { label: 'Labo IA (ORIORIS)', href: 'https://orioris.com/labo-ia/', event: 'click_orioris', internal: false },
@@ -60,24 +61,25 @@
             { label: 'Sécurité RAG & anti-abus', prompt: 'Quels garde-fous protègent les webhooks et le RAG du CV ?' },
             { label: 'Russell & NeuroKit V2', prompt: 'Comment fonctionnent Directeur IA Russell et le workflow NeuroKit V2 avec Turnstile ?' }
         ],
-        bunker: [
-            { label: 'Architecture Zero Trust', prompt: 'Comment s’articulent Tailscale, Cloudflare Tunnel, Dozzle et le Bunker Docker ?' },
+        docker: [
+            { label: 'Architecture Zero Trust', prompt: 'Comment s’articulent Tailscale, Cloudflare Tunnel, Dozzle et l’infrastructure Docker ?' },
             { label: 'Routage anti-429 LiteLLM', prompt: 'Comment le routage LiteLLM résout-il les erreurs 429 et les bascules de modèles ?' },
-            { label: 'Agents Veille & Stack IA', prompt: 'Quel rôle jouent Agent Veille, LiteLLM, Ollama et Qdrant dans le Bunker ?' }
+            { label: 'Agents Veille & Stack IA', prompt: 'Quel rôle jouent Agents Veille, LiteLLM, Ollama et Qdrant dans l’architecture Docker ?' }
         ],
         applis: [
             { label: 'Bibliothèque TDAH & Cockpit', prompt: 'Que proposent la Bibliothèque de médicaments du TDAH et le Cockpit sur orioris.com ?' },
             { label: 'Constellation & Video Lab', prompt: 'Quel est le rôle des sous-domaines ORIORIS et du studio Remotion Video Lab ?' },
-            { label: 'Public vs Privé Bunker', prompt: 'Quelles applications sont publiques et lesquelles restent en vitrine d’architecture ?' }
+            { label: 'Public vs Privé Docker', prompt: 'Quelles applications sont publiques et lesquelles restent en vitrine d’architecture ?' }
         ]
     });
 
     const PLATFORM_ORDER = ['Tous', 'n8n Academy', 'Google Skills', 'OpenAI Academy', 'GitHub Skills', 'Microsoft Learn'];
-    const CREDENTIAL_TYPE_ORDER = ['Tous', 'Parcours certifiant', 'Certificat', 'Badge', 'Lab', 'Exercice pratique', 'Module'];
+    const CREDENTIAL_TYPE_ORDER = ['Tous', 'Parcours certifiant', 'Certificat', 'Skill Badge', 'Badge', 'Lab', 'Exercice pratique', 'Module'];
 
     const CREDENTIAL_TYPE_CLASS = Object.freeze({
         'Parcours certifiant': 'cred-type--parcours',
         'Certificat': 'cred-type--certificat',
+        'Skill Badge': 'cred-type--badge',
         'Badge': 'cred-type--badge',
         'Lab': 'cred-type--lab',
         'Exercice pratique': 'cred-type--exercice',
@@ -535,8 +537,11 @@
         const [rawView, ...rest] = cleaned.split('/');
         const decodedItem = rest.length ? decodeURIComponent(rest.join('/')).trim() : null;
 
+        if (rawView === 'bunker') {
+            return { view: 'docker', itemId: decodedItem || null, openHood: false };
+        }
         if (rawView === 'cases') {
-            return { view: 'bunker', itemId: decodedItem || 'bunker-cases-section', openHood: false };
+            return { view: 'docker', itemId: decodedItem || 'docker-cases-section', openHood: false };
         }
         if (rawView === 'sous-le-capot') {
             return { view: 'cv', itemId: null, openHood: true };
@@ -906,8 +911,8 @@
         const resources = [
             { key: 'badges', path: 'data/badges.json', label: 'Badges & Preuves', rootId: 'badges-root' },
             { key: 'workflows', path: 'data/workflows.json', label: 'Workflows n8n', rootId: 'workflows-root' },
-            { key: 'bunker', path: 'data/bunker.json', label: 'Bunker Docker', rootId: 'bunker-root' },
-            { key: 'cases', path: 'data/cases.json', label: 'Études de cas', rootId: 'bunker-root' },
+            { key: 'bunker', path: 'data/bunker.json', label: 'Infrastructure Docker', rootId: 'docker-root' },
+            { key: 'cases', path: 'data/cases.json', label: 'Études de cas', rootId: 'docker-root' },
             { key: 'apps', path: 'data/apps.json', label: 'Applications', rootId: 'applis-root' },
             { key: 'ecosystem', path: 'data/ecosystem.json', label: 'Constellation', rootId: 'applis-root' },
             { key: 'underTheHood', path: 'data/under-the-hood.json', label: 'Sous le capot', rootId: null }
@@ -1062,7 +1067,9 @@
                 return matchPlatform && matchType;
             });
 
-            countLabel.textContent = `${filtered.length} / ${items.length} élément${filtered.length > 1 ? 's' : ''} affiché${filtered.length > 1 ? 's' : ''}`;
+            countLabel.textContent = selectedPlatform === 'Tous' && selectedType === 'Tous'
+                ? 'Parcours complets & badges de compétences vérifiés'
+                : `Filtre actif : ${[selectedPlatform !== 'Tous' ? selectedPlatform : null, selectedType !== 'Tous' ? selectedType : null].filter(Boolean).join(' · ')}`;
 
             clearEl(grid);
 
@@ -1099,11 +1106,26 @@
                 ]);
                 card.appendChild(cardTop);
 
-                card.appendChild(el('h2', { className: 'hub-card-title', text: item.title || '' }));
-
+                const badgeImg = safeLocalTextPath(item.badgeImage, 'png|webp|jpg|jpeg');
+                const titleEl = el('h2', { className: 'hub-card-title', text: item.title || '' });
                 const metaLine = [item.domain, item.date].filter(Boolean).join(' · ');
-                if (metaLine) {
-                    card.appendChild(el('div', { className: 'hub-card-meta', text: metaLine }));
+                const metaEl = metaLine ? el('div', { className: 'hub-card-meta', text: metaLine }) : null;
+
+                if (badgeImg) {
+                    const thumb = el('img', {
+                        className: 'badge-card-thumb',
+                        attrs: {
+                            src: badgeImg,
+                            alt: `Badge ${item.title || 'vérifié'}`,
+                            loading: 'lazy',
+                            decoding: 'async'
+                        }
+                    });
+                    const headerBody = el('div', { className: 'badge-card-header-body' }, [titleEl, metaEl]);
+                    card.appendChild(el('div', { className: 'badge-card-header' }, [thumb, headerBody]));
+                } else {
+                    card.appendChild(titleEl);
+                    if (metaEl) card.appendChild(metaEl);
                 }
 
                 if (item.summary) {
@@ -1134,6 +1156,22 @@
                         className: 'hub-proof-local',
                         text: item.proofLabel || 'Attestation locale (sans lien externe)'
                     }, []));
+                }
+
+                const localJson = safeLocalJsonPath(item.localBadgeJson);
+                if (localJson) {
+                    actions.appendChild(el('a', {
+                        className: 'hub-btn hub-btn-ghost hub-btn-sm',
+                        attrs: {
+                            href: localJson,
+                            target: '_blank',
+                            rel: 'noopener noreferrer',
+                            title: 'Consulter la preuve Open Badge JSON locale'
+                        }
+                    }, [
+                        el('i', { className: 'fas fa-file-code', attrs: { 'aria-hidden': 'true' } }),
+                        el('span', { text: 'JSON Open Badge' })
+                    ]));
                 }
 
                 const aiBtn = createAskAiButton(item.aiPrompt);
@@ -1233,12 +1271,12 @@
                 const block = el('div', { className: 'annex-platform-block' });
                 block.appendChild(el('h4', {
                     className: 'annex-platform-title',
-                    text: `${platform} (${groupItems.length})`
+                    text: platform
                 }));
 
                 const ul = el('ul', { className: 'annex-items-list' });
                 const sorted = [...groupItems].sort((a, b) => Number(Boolean(b.highlight)) - Number(Boolean(a.highlight)));
-                const visible = sorted.slice(0, 5);
+                const visible = sorted.slice(0, 8);
                 visible.forEach((item) => {
                     ul.appendChild(el('li', { className: 'annex-item-row' }, [
                         el('span', { className: 'annex-item-type', text: `[${item.credentialType || 'Preuve'}] ` }),
@@ -1249,7 +1287,7 @@
                 if (sorted.length > visible.length) {
                     ul.appendChild(el('li', {
                         className: 'annex-item-more',
-                        text: `+ ${sorted.length - visible.length} autre(s) élément(s) détaillé(s) en ligne via le QR code`
+                        text: 'Catalogue complet et liens directs en ligne via le QR code'
                     }));
                 }
                 block.appendChild(ul);
@@ -1411,8 +1449,8 @@
 
         const casesSection = el('section', {
             className: 'hub-subsection',
-            id: 'bunker-cases-section',
-            dataset: { itemId: 'bunker-cases-section' }
+            id: 'docker-cases-section',
+            dataset: { itemId: 'docker-cases-section' }
         });
 
         const headRow = el('div', { className: 'bunker-layer-head' }, [
@@ -1520,11 +1558,11 @@
     }
 
     function renderBunkerView() {
-        const root = document.getElementById('bunker-root');
+        const root = document.getElementById('docker-root');
         if (!root) return;
 
         if (state.errors.bunker) {
-            renderDataErrorBanner(root, 'Bunker Docker', state.errors.bunker);
+            renderDataErrorBanner(root, 'Infrastructure Docker', state.errors.bunker);
             return;
         }
         const data = state.data.bunker;
@@ -1556,7 +1594,7 @@
         }
 
         root.appendChild(createViewHeader(
-            'Bunker Docker, Zero Trust & Études de cas',
+            'Infrastructure Docker, Zero Trust & Études de cas',
             'Topologie auto-hébergée cloisonnée, observabilité Dozzle / Docker Desktop et diagnostics incidents : aucune IP privée ni secret exposé.',
             data.updatedAt ? `Topologie dynamique · Mis à jour le ${data.updatedAt}` : 'Topologie dynamique Zero Trust',
             headerActions.childNodes.length ? headerActions : null
@@ -1667,7 +1705,7 @@
         if (composePath) {
             const composeCard = el('section', {
                 className: 'hub-card',
-                dataset: { itemId: 'bunker-compose-preview' }
+                dataset: { itemId: 'docker-compose-preview' }
             });
             composeCard.appendChild(el('h2', { className: 'hub-card-title', text: 'Manifeste Docker Compose anonymisé' }));
             composeCard.appendChild(el('p', {
@@ -1724,7 +1762,7 @@
 
         root.appendChild(createViewHeader(
             'Applications & Constellation ORIORIS',
-            'Outils publics (Bibliothèque Molécules TDAH, Cockpit, Video Lab), sous-domaines ORIORIS et frontière stricte avec le Bunker privé.',
+            'Outils publics (Bibliothèque Molécules TDAH, Cockpit, Video Lab), sous-domaines ORIORIS et frontière stricte avec l’infrastructure Docker privée.',
             appsData?.updatedAt ? `Écosystème dynamique · Mis à jour le ${appsData.updatedAt}` : 'Écosystème ORIORIS & outils'
         ));
 
@@ -1822,7 +1860,7 @@
                         app.highlight ? el('span', { className: 'hub-pill hub-pill-accent', text: 'Mise en avant' }) : null,
                         el('span', {
                             className: `hub-pill ${priv ? 'hub-pill-private' : 'hub-pill-public'}`,
-                            text: app.visibility || (priv ? 'Privé Bunker' : 'Public')
+                            text: app.visibility || (priv ? 'Privé Docker' : 'Public')
                         }),
                         app.status ? el('span', { className: 'hub-pill hub-pill-status', text: app.status }) : null,
                         app.category ? el('span', { className: 'hub-pill hub-pill-neutral', text: app.category }) : null
@@ -1876,7 +1914,7 @@
             [
                 { id: 'all', label: 'Toutes' },
                 { id: 'public', label: 'Public' },
-                { id: 'private', label: 'Privé Bunker' }
+                { id: 'private', label: 'Privé Docker' }
             ].forEach((opt) => {
                 filterBar.appendChild(el('button', {
                     className: 'hub-filter-chip',
@@ -1991,7 +2029,7 @@
                 on: {
                     click: () => {
                         setChatHoodOpen(false);
-                        switchView('bunker', { updateHash: true, itemId: 'bunker-compose-preview' });
+                        switchView('docker', { updateHash: true, itemId: 'docker-compose-preview' });
                     }
                 }
             }, [
@@ -2202,7 +2240,8 @@
                     question: text,
                     sessionId: cvSessionId,
                     source: cvCampaign.source,
-                    company: cvCampaign.company
+                    company: cvCampaign.company,
+                    activeView: state.activeView
                 }),
                 credentials: 'omit'
             });

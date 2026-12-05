@@ -1,0 +1,17 @@
+{
+  "schema": "orioris-local-badge-v1",
+  "source": "credly-public-json",
+  "id": "d6a6c431-d347-400b-a4e8-8c494d7bcc1c",
+  "badgeUrl": "https://www.credly.com/badges/d6a6c431-d347-400b-a4e8-8c494d7bcc1c",
+  "title": "Implement Cloud Collaboration and Productivity Workflows",
+  "issuer": "Google Cloud",
+  "issuedAt": "2026-11-11",
+  "typeCategory": "Validation",
+  "description": "Complete the introductory Implement Cloud Collaboration and Productivity Workflows skill badge to demonstrate skills in the following: Using Google's collaborative platform, Gmail, Calendar, Meet, Drive, Sheets, and AppSheet.",
+  "skills": [
+    "AppSheet",
+    "Google Sheets",
+    "Google Workspace"
+  ],
+  "imageUrl": "https://images.credly.com/images/b104c89f-3aae-4594-8f54-38c645e43d07/blob"
+}

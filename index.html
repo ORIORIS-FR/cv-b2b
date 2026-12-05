@@ -88,9 +88,9 @@
                     <i class="fas fa-project-diagram" aria-hidden="true"></i>
                     <span>Workflows n8n</span>
                 </button>
-                <button type="button" class="hub-tab" data-nav-view="bunker">
+                <button type="button" class="hub-tab" data-nav-view="docker">
                     <i class="fas fa-shield-alt" aria-hidden="true"></i>
-                    <span>Bunker & Cas</span>
+                    <span>Docker &amp; Cas</span>
                 </button>
                 <button type="button" class="hub-tab" data-nav-view="applis">
                     <i class="fas fa-cubes" aria-hidden="true"></i>
@@ -266,7 +266,7 @@
                         <ul class="cv-exp-list editable" contenteditable="false">
                             <li>Déploiement d'une stack Docker auto-hébergée Zero Trust (Cloudflare Tunnel, Tailscale, PostgreSQL, routage LiteLLM).</li>
                             <li>Conception de workflows et systèmes multi-agents sous n8n avec RAG local (Qdrant, Ollama, protocoles MCP / ACP).</li>
-                            <li>Certifications obtenues : n8n Foundations Pathway &amp; N8N103 (20/20), Google Skills (ADK, multi-agents, MCP), OpenAI &amp; GitHub Skills.</li>
+                            <li>Certifications obtenues : n8n Foundations Pathway, Google Skills, OpenAI &amp; GitHub Skills.</li>
                             <li class="cv-parallel-line"><em>Activité parallèle : missions d'intérim en bâtiment (2025–2026).</em></li>
                         </ul>
                     </div>
@@ -343,22 +343,30 @@
 
         <!-- VUE 2 : BADGES & PREUVES -->
         <section id="view-badges" class="hub-view" data-view="badges" hidden>
-            <div id="badges-root" class="view-shell"></div>
+            <div id="badges-root" class="view-shell">
+                <p class="hub-loading-note">Catalogue dynamique des certifications et preuves vérifiables : n8n Foundations Pathway (N8N101, N8N102, N8N103), Google Cloud Skill Badges (ADK, MCP, Gemini Enterprise), Credly, OpenAI Academy Wallet et GitHub Skills.</p>
+            </div>
         </section>
 
         <!-- VUE 3 : WORKFLOWS N8N -->
         <section id="view-workflows" class="hub-view" data-view="workflows" hidden>
-            <div id="workflows-root" class="view-shell"></div>
+            <div id="workflows-root" class="view-shell">
+                <p class="hub-loading-note">Workflows n8n interactifs et blueprints publics : agent RAG factuel du CV, télémétrie anonyme, pipeline d'indexation Qdrant RAG_CV, Directeur IA Russell et distribution automatisée NeuroKit V2 avec Cloudflare Turnstile.</p>
+            </div>
         </section>
 
-        <!-- VUE 4 : BUNKER DOCKER & ÉTUDES DE CAS -->
-        <section id="view-bunker" class="hub-view" data-view="bunker" hidden>
-            <div id="bunker-root" class="view-shell"></div>
+        <!-- VUE 4 : INFRASTRUCTURE DOCKER & ÉTUDES DE CAS -->
+        <section id="view-docker" class="hub-view" data-view="docker" hidden>
+            <div id="docker-root" class="view-shell">
+                <p class="hub-loading-note">Architecture Docker Zero Trust (Cloudflare Tunnel, Tailscale, LiteLLM, PostgreSQL, Redis, Qdrant, Ollama, Agents Veille, Dozzle &amp; Docker Desktop), manifeste docker-compose anonymisé et études de cas incidents.</p>
+            </div>
         </section>
 
         <!-- VUE 5 : APPLIS & CONSTELLATION ORIORIS -->
         <section id="view-applis" class="hub-view" data-view="applis" hidden>
-            <div id="applis-root" class="view-shell"></div>
+            <div id="applis-root" class="view-shell">
+                <p class="hub-loading-note">Applications publiques et constellation ORIORIS : Bibliothèque informative des médicaments &amp; traitements du TDAH, Cockpit ORIORIS, ORIORIS Video Lab (Remotion), NeuroKit et vitrines d'architecture Docker (Russell IA, Agent Tracker, MCP).</p>
+            </div>
         </section>
 
     </div>

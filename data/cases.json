@@ -10,7 +10,7 @@
       "steps": {
         "symptom": "Des erreurs HTTP 429 (saturation de quota) et des délais de réponse imprévisibles apparaissaient lors des rafales de requêtes multi-agents ou des pics d'appels vers un fournisseur LLM unique.",
         "evidence": "L'inspection en direct des logs conteneurs dans Dozzle et Docker Desktop, croisée avec les journaux d'exécution n8n, montrait des échecs groupés sans bascule automatique vers un modèle secondaire.",
-        "solution": "Interposition d'une passerelle LiteLLM derrière un alias applicatif unique (bunker-agent) avec rotation de clés, hiérarchie de fallbacks entre fournisseurs cloud, bascule automatique sur erreur 429/5xx et repli local Ollama.",
+        "solution": "Interposition d'une passerelle LiteLLM derrière un nom de modèle unifié avec rotation de clés, hiérarchie de fallbacks entre fournisseurs cloud, bascule automatique sur erreur 429/5xx et repli local Ollama.",
         "verification": "Contrôle des logs Dozzle et tests de réponse en streaming validant la continuité de service sans modification des workflows clients."
       },
       "aiPrompt": "Explique comment la passerelle LiteLLM et l'analyse des logs Dozzle résolvent les erreurs 429."

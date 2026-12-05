@@ -25,13 +25,13 @@
       "title": "Exposition sélective par tunnel & garde-fous n8n",
       "tech": "Cloudflare Tunnel, CORS cv.orioris.com, n8n validation & rate-limit",
       "summary": "Seules deux routes webhook POST sont publiées via Cloudflare Tunnel avec origine CORS restreinte à cv.orioris.com. Le nœud de validation vérifie la taille de la question (2 à 200 caractères), l'identifiant de session et applique un rate-limiting par minute et par heure.",
-      "securityNote": "Aucun port entrant ouvert sur l'hébergement ; l'administration du Bunker reste isolée sur Tailscale."
+      "securityNote": "Aucun port entrant ouvert sur l'hébergement ; l'administration Docker reste isolée sur Tailscale."
     },
     {
       "id": "rag-pipeline",
       "step": "04",
       "title": "Agent RAG factuel & routage résilient",
-      "tech": "n8n AI Agent, LiteLLM (bunker-agent), Qdrant RAG_CV, Ollama embeddings",
+      "tech": "n8n AI Agent, LiteLLM (nom de modèle unifié), Qdrant RAG_CV, Ollama embeddings",
       "summary": "L'agent interroge la collection vectorielle dédiée RAG_CV via des embeddings Ollama (nomic-embed-text) et s'appuie sur la passerelle LiteLLM pour assurer la continuité de modèle face aux quotas. Les consignes système imposent la distinction entre expérience, projet et apprentissage.",
       "securityNote": "Le corpus RAG_CV contient uniquement des fiches destinées à l'exposition publique, distinctes des notes privées."
     },
