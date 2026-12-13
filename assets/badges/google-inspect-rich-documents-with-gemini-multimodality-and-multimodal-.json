@@ -1,0 +1,18 @@
+{
+  "schema": "orioris-local-badge-v1",
+  "source": "credly-public-json",
+  "id": "e7fceb8d-258e-41f5-84fc-965f3b3481b7",
+  "badgeUrl": "https://www.credly.com/badges/e7fceb8d-258e-41f5-84fc-965f3b3481b7",
+  "title": "Inspect Rich Documents with Gemini Multimodality and Multimodal RAG Skill Badge",
+  "issuer": "Google Cloud",
+  "issuedAt": "2026-12-05",
+  "typeCategory": "Validation",
+  "description": "Complete the intermediate Inspect Rich Documents with Gemini Multimodality and Multimodal RAG skill badge to demonstrate skills in the following: using multimodal prompts to extract information from text and visual data, generating a video description, and retrieving extra information beyond the video using multimodality with Gemini; building metadata of documents containing text and images, and printing citations by using Multimodal Retrieval Augmented Generation (RAG) with Gemini.",
+  "skills": [
+    "Gemini",
+    "Multimodality",
+    "RAG",
+    "Vertex AI"
+  ],
+  "imageUrl": "https://images.credly.com/images/86a3283f-3e35-494f-82da-3fb3e89ba223/image.png"
+}

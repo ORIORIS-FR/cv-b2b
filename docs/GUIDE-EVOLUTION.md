@@ -94,6 +94,10 @@ Déposez les fichiers dans [`assets/badges/`](../assets/badges/) en utilisant l'
   - `n8n-102.png` & `n8n-102.json`
   - `n8n-101.png` & `n8n-101.json`
   - `n8n-qs101.png` & `n8n-qs101.json`
+- Certificats **OpenAI Academy** déjà déclarés (remplacez les aperçus PNG actuels par les exports `PNG Open Badge 3.0` + `JSON Open Badge 3.0` si vous les récupérez depuis votre wallet) :
+  - `openai-get-started-codex.png` & `openai-get-started-codex.json`
+  - `openai-agents-workflows.png` & `openai-agents-workflows.json`
+- **Google Skills hors Credly** : si un Skill Badge Google Skills n'est pas encore publié sur Credly (ex. `google-agent-skills-multi`), enregistrez simplement son visuel dans `assets/badges/<id>.png` et déclarez `"badgeImage": "assets/badges/<id>.png"` dans `data/badges.json`.
 
 > **Note** : si vous déposez un `.json` Open Badge 3.0 Accredible avec son nom d'origine, [`scripts/sync-badges.py`](../scripts/sync-badges.py) sait aussi le rapprocher par URL ou par titre, nettoyer les éventuels champs privés et mettre à jour `data/badges.json`.
 

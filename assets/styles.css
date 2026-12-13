@@ -1924,6 +1924,58 @@ n8n-demo {
     border-radius: 5px;
 }
 
+.markdown-body table {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    border-collapse: collapse;
+    margin: 0.6em 0;
+    font-size: 0.78rem;
+    background-color: transparent !important;
+    color: var(--hub-text) !important;
+}
+
+.markdown-body table thead tr,
+.markdown-body table th {
+    background-color: var(--hub-surface-alt) !important;
+    color: var(--hub-text) !important;
+    border: 1px solid var(--hub-border) !important;
+    font-weight: 700;
+    padding: 6px 8px;
+    text-align: left;
+}
+
+.markdown-body table tr {
+    background-color: var(--hub-surface) !important;
+    border-top: 1px solid var(--hub-border) !important;
+}
+
+.markdown-body table tr:nth-child(2n) {
+    background-color: var(--hub-surface-alt) !important;
+}
+
+.markdown-body table td {
+    color: var(--hub-text) !important;
+    border: 1px solid var(--hub-border) !important;
+    padding: 6px 8px;
+    vertical-align: top;
+}
+
+.markdown-body blockquote {
+    color: var(--hub-text-muted) !important;
+    border-left: 3px solid var(--hub-border) !important;
+    padding: 0 0.8em;
+    margin: 0.5em 0;
+}
+
+.markdown-body hr {
+    background-color: var(--hub-border) !important;
+    height: 1px;
+    border: 0;
+    margin: 0.75em 0;
+}
+
 .answer-links {
     display: flex;
     flex-wrap: wrap;

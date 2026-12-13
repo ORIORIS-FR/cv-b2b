@@ -46,30 +46,30 @@
 
     const VIEW_CHAT_SUGGESTIONS = Object.freeze({
         cv: [
-            { label: 'Synthèse Change & IA', prompt: 'Quel est le positionnement exact entre Change Management et IA agentique ?' },
-            { label: 'Résultats B2B vérifiables', prompt: 'Quels résultats B2B sont documentés chez Compusoft, 2020 Inc. et Nova ?' },
-            { label: 'Voir les certifications', prompt: 'Quelles certifications n8n, Google Skills et OpenAI Academy sont vérifiées ?' },
-            { label: 'Sous le capot du Hub', prompt: 'Décris le flux complet d’une question utilisateur jusqu’à la réponse Markdown.' }
+            { label: 'Synthèse du profil', prompt: 'Résume le parcours, les forces clés et le positionnement actuel de Patrice Vayne.' },
+            { label: 'Expériences & résultats B2B', prompt: 'Quelles sont les expériences B2B et réalisations vérifiables de Patrice Vayne ?' },
+            { label: 'Compétences IA & outils', prompt: 'Quelles compétences techniques, certifications et réalisations IA sont documentées ?' },
+            { label: 'Sous le capot du Hub', prompt: 'Comment fonctionne cet assistant IA et quelles sources vérifiées utilise-t-il ?' }
         ],
         badges: [
-            { label: 'Score & parcours n8n', prompt: 'Détaille les certificats n8n Academy et le Foundations Pathway.' },
-            { label: 'Badges Google ADK & MCP', prompt: 'Quelles compétences couvrent les badges Google Skills ADK et MCP ?' },
-            { label: 'OpenAI, Wallet & Credly', prompt: 'Quelles preuves sont vérifiables en ligne sur n8n Wallet, OpenAI Academy et Credly ?' }
+            { label: 'Certifications principales', prompt: 'Quelles sont les certifications et badges vérifiables obtenus par Patrice Vayne ?' },
+            { label: 'Compétences IA & Agents', prompt: 'Quelles compétences IA, automatisation et multi-agents sont attestées par les badges ?' },
+            { label: 'Vérifier les preuves', prompt: 'Où et comment vérifier publiquement les certificats et badges de Patrice Vayne ?' }
         ],
         workflows: [
-            { label: 'Fonctionnement question-cv', prompt: 'Explique comment fonctionne le workflow n8n qui répond dans cette chatbox.' },
-            { label: 'Sécurité RAG & anti-abus', prompt: 'Quels garde-fous protègent les webhooks et le RAG du CV ?' },
-            { label: 'Russell & NeuroKit V2', prompt: 'Comment fonctionnent Directeur IA Russell et le workflow NeuroKit V2 avec Turnstile ?' }
+            { label: 'Architecture des workflows', prompt: 'Quels types de workflows n8n Patrice Vayne conçoit-il et quels problèmes résolvent-ils ?' },
+            { label: 'Garde-fous & fiabilité', prompt: 'Quels garde-fous de sécurité et de fiabilité protègent ces automatisations ?' },
+            { label: 'Orchestration IA & RAG', prompt: 'Comment s’articulent les agents IA, les webhooks et le RAG dans ces workflows ?' }
         ],
         docker: [
-            { label: 'Architecture Zero Trust', prompt: 'Comment s’articulent Tailscale, Cloudflare Tunnel, Dozzle et l’infrastructure Docker ?' },
-            { label: 'Routage anti-429 LiteLLM', prompt: 'Comment le routage LiteLLM résout-il les erreurs 429 et les bascules de modèles ?' },
-            { label: 'Agents Veille & Stack IA', prompt: 'Quel rôle jouent Agents Veille, LiteLLM, Ollama et Qdrant dans l’architecture Docker ?' }
+            { label: 'Architecture Zero Trust', prompt: 'Comment est sécurisée et cloisonnée l’infrastructure Docker présentée ici ?' },
+            { label: 'Résilience & routage IA', prompt: 'Comment est gérée la résilience des appels LLM et la supervision de la stack ?' },
+            { label: 'Études de cas incidents', prompt: 'Quels incidents techniques réels sont documentés dans les études de cas ?' }
         ],
         applis: [
-            { label: 'Bibliothèque TDAH & Cockpit', prompt: 'Que proposent la Bibliothèque de médicaments du TDAH et le Cockpit sur orioris.com ?' },
-            { label: 'Constellation & Video Lab', prompt: 'Quel est le rôle des sous-domaines ORIORIS et du studio Remotion Video Lab ?' },
-            { label: 'Public vs Privé Docker', prompt: 'Quelles applications sont publiques et lesquelles restent en vitrine d’architecture ?' }
+            { label: 'Applications publiques', prompt: 'Quelles applications publiques de l’écosystème ORIORIS sont accessibles en ligne ?' },
+            { label: 'Écosystème & projets', prompt: 'Comment s’organisent les différents projets et sous-domaines ORIORIS ?' },
+            { label: 'Public vs Privé', prompt: 'Quelle est la frontière entre les outils publics et les vitrines d’architecture privée ?' }
         ]
     });
 
@@ -1100,15 +1100,13 @@
                 });
 
                 const cardTop = el('div', { className: 'hub-card-badges' }, [
-                    el('span', { className: `hub-cred-type ${typeClass}`, text: item.credentialType || 'Preuve' }),
-                    item.platform ? el('span', { className: 'hub-pill hub-pill-neutral', text: item.platform }) : null,
-                    item.highlight ? el('span', { className: 'hub-pill hub-pill-highlight', text: 'Repère clé' }) : null
+                    el('span', { className: `hub-cred-type ${typeClass}`, text: item.credentialType || 'Preuve' })
                 ]);
                 card.appendChild(cardTop);
 
                 const badgeImg = safeLocalTextPath(item.badgeImage, 'png|webp|jpg|jpeg');
                 const titleEl = el('h2', { className: 'hub-card-title', text: item.title || '' });
-                const metaLine = [item.domain, item.date].filter(Boolean).join(' · ');
+                const metaLine = [item.platform, item.domain, item.date].filter(Boolean).join(' · ');
                 const metaEl = metaLine ? el('div', { className: 'hub-card-meta', text: metaLine }) : null;
 
                 if (badgeImg) {

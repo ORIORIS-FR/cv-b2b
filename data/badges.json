@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-05",
+  "updatedAt": "2026-12-13",
   "profiles": [
     {
       "id": "gdev",
@@ -217,9 +217,10 @@
         "Délégation",
         "Contexte modulaire"
       ],
-      "proofUrl": "https://www.skills.google/public_profiles/c6beb34e-b93d-4e3a-9849-5f6c573371f0",
-      "proofLabel": "Profil Google Skills",
-      "aiPrompt": "En quoi consistent les compétences d'agent dans les architectures multi-agents ?"
+      "proofUrl": "https://www.skills.google/public_profiles/c6beb34e-b93d-4e3a-9849-5f6c573371f0/badges/29822138",
+      "proofLabel": "Badge Google Skills vérifié",
+      "aiPrompt": "En quoi consistent les compétences d'agent dans les architectures multi-agents ?",
+      "badgeImage": "assets/badges/google-agent-skills-multi.png"
     },
     {
       "id": "google-gemini-enterprise",
@@ -237,7 +238,7 @@
       ],
       "proofUrl": "https://www.credly.com/badges/070b9b7a-eae0-4cd9-8f52-6489cf300e02",
       "proofLabel": "Badge Credly vérifié",
-      "aiPrompt": "Quel est le lien entre Gemini Enterprise et le positionnement Change Management / IA ?",
+      "aiPrompt": "Quelles compétences valide le Skill Badge Create Your First Gemini Enterprise Application ?",
       "badgeImage": "assets/badges/google-gemini-enterprise.png",
       "localBadgeJson": "assets/badges/google-gemini-enterprise.json"
     },
@@ -257,7 +258,7 @@
       ],
       "proofUrl": "https://www.credly.com/badges/d6a6c431-d347-400b-a4e8-8c494d7bcc1c",
       "proofLabel": "Badge Credly vérifié",
-      "aiPrompt": "Comment ce Skill Badge Google Cloud sur la collaboration rejoint-il l'expérience Customer Success ?",
+      "aiPrompt": "Quelles compétences valide le Skill Badge Implement Cloud Collaboration and Productivity Workflows ?",
       "badgeImage": "assets/badges/google-cloud-collab.png",
       "localBadgeJson": "assets/badges/google-cloud-collab.json"
     },
@@ -281,6 +282,66 @@
       "aiPrompt": "Quelles compétences valide le Skill Badge Deploy Multi-Agent Architectures ?",
       "badgeImage": "assets/badges/google-deploy-multi-agent-architectures.png",
       "localBadgeJson": "assets/badges/google-deploy-multi-agent-architectures.json"
+    },
+    {
+      "id": "google-inspect-rich-documents-with-gemini-multimodality-and-multimodal-",
+      "title": "Inspect Rich Documents with Gemini Multimodality and Multimodal RAG Skill Badge",
+      "platform": "Google Skills",
+      "domain": "IA Générative",
+      "credentialType": "Skill Badge",
+      "date": "2026-12-05",
+      "highlight": false,
+      "summary": "Skill Badge Google Cloud (intermédiaire) validé par évaluation pratique : extraction d'informations multimodales (texte, image, vidéo), génération de métadonnées et RAG multimodal avec citations via Gemini sur Vertex AI.",
+      "skills": [
+        "Gemini",
+        "Multimodality",
+        "RAG",
+        "Vertex AI"
+      ],
+      "proofUrl": "https://www.credly.com/badges/e7fceb8d-258e-41f5-84fc-965f3b3481b7",
+      "proofLabel": "Badge Credly vérifié",
+      "aiPrompt": "Quelles compétences valide le Skill Badge Inspect Rich Documents with Gemini Multimodality and Multimodal RAG ?",
+      "badgeImage": "assets/badges/google-inspect-rich-documents-with-gemini-multimodality-and-multimodal-.png",
+      "localBadgeJson": "assets/badges/google-inspect-rich-documents-with-gemini-multimodality-and-multimodal-.json"
+    },
+    {
+      "id": "openai-get-started-codex",
+      "title": "Get Started with Codex",
+      "platform": "OpenAI Academy",
+      "domain": "Agents IA & MCP",
+      "credentialType": "Certificat",
+      "date": "2026-11-01",
+      "highlight": false,
+      "summary": "Certificat OpenAI Academy validant l'usage de Codex sur un dépôt réel : cadrage du contexte, critères de complétion, vérification des modifications et preuves pour revue.",
+      "skills": [
+        "OpenAI Codex",
+        "Ingénierie assistée par IA",
+        "Revue & Vérification"
+      ],
+      "proofUrl": "https://oaiacademy.credential.net/cd8be075-1ffd-44ff-95fb-d8adccf29030",
+      "proofLabel": "Badge OpenAI vérifié",
+      "aiPrompt": "Que valide le certificat OpenAI Academy Get Started with Codex ?",
+      "badgeImage": "assets/badges/openai-get-started-codex.png"
+    },
+    {
+      "id": "openai-agents-workflows",
+      "title": "Agents and Workflows",
+      "platform": "OpenAI Academy",
+      "domain": "Agents IA & MCP",
+      "credentialType": "Certificat",
+      "date": "2026-10-19",
+      "highlight": false,
+      "summary": "Certificat OpenAI Academy validant l'orchestration d'agents IA sur des tâches structurées : cadrage de contexte, définition de sorties, garde-fous et amélioration de workflows.",
+      "skills": [
+        "Agents IA",
+        "Workflows",
+        "Garde-fous",
+        "Itération"
+      ],
+      "proofUrl": "https://oaiacademy.credential.net/9b2e26e2-569f-4010-8e55-3f5822a95db8",
+      "proofLabel": "Badge OpenAI vérifié",
+      "aiPrompt": "Que valide le certificat OpenAI Academy Agents and Workflows ?",
+      "badgeImage": "assets/badges/openai-agents-workflows.png"
     }
   ]
 }
