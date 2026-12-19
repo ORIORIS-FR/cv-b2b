@@ -549,7 +549,13 @@
        ========================================================================= */
 
     function parseHash(rawHash) {
-        const cleaned = (rawHash || '').replace(/^#/, '').trim();
+        let cleaned = (rawHash || '').replace(/^#/, '').trim();
+        if (!cleaned) {
+            const queryView = (new URLSearchParams(window.location.search).get('view') || '').trim();
+            if (queryView) {
+                cleaned = queryView;
+            }
+        }
         if (!cleaned) return { view: 'cv', itemId: null, openHood: false };
 
         const [rawView, ...rest] = cleaned.split('/');
@@ -630,9 +636,16 @@
 
         if (updateHash) {
             const nextHash = itemId ? `#${view}/${encodeURIComponent(itemId)}` : `#${view}`;
-            if (window.location.hash !== nextHash) {
+            const currentParams = new URLSearchParams(window.location.search);
+            const hadQueryView = currentParams.has('view');
+            if (hadQueryView) {
+                currentParams.delete('view');
+            }
+            const nextSearch = currentParams.toString();
+            const nextUrl = `${window.location.pathname}${nextSearch ? `?${nextSearch}` : ''}${nextHash}`;
+            if (hadQueryView || window.location.hash !== nextHash) {
                 try {
-                    history.replaceState(null, '', nextHash);
+                    history.replaceState(null, '', nextUrl);
                 } catch (_) {
                     window.location.hash = nextHash;
                 }
@@ -666,9 +679,10 @@
     }
 
     function initNavigation() {
+        const hasQueryView = new URLSearchParams(window.location.search).has('view');
         const initial = parseHash(window.location.hash);
         switchView(initial.view, {
-            updateHash: Boolean(window.location.hash),
+            updateHash: Boolean(window.location.hash) || hasQueryView,
             itemId: initial.itemId,
             openHood: initial.openHood,
             scrollTop: false
@@ -2562,7 +2576,7 @@
                     window.location.reload();
                 }
             });
-            navigator.serviceWorker.register('./sw.js?v=20261219d', { scope: './' })
+            navigator.serviceWorker.register('./sw.js?v=20261219e', { scope: './' })
                 .then((reg) => reg.update().catch(() => {}))
                 .catch((err) => {
                     console.warn('Service Worker non enregistré :', err);
