@@ -551,9 +551,11 @@
     function parseHash(rawHash) {
         let cleaned = (rawHash || '').replace(/^#/, '').trim();
         if (!cleaned) {
-            const queryView = (new URLSearchParams(window.location.search).get('view') || '').trim();
+            const params = new URLSearchParams(window.location.search);
+            const queryView = (params.get('view') || '').trim();
+            const queryItem = (params.get('item') || '').trim();
             if (queryView) {
-                cleaned = queryView;
+                cleaned = queryItem ? `${queryView}/${encodeURIComponent(queryItem)}` : queryView;
             }
         }
         if (!cleaned) return { view: 'cv', itemId: null, openHood: false };
@@ -642,13 +644,14 @@
         if (updateHash) {
             const nextHash = itemId ? `#${view}/${encodeURIComponent(itemId)}` : `#${view}`;
             const currentParams = new URLSearchParams(window.location.search);
-            const hadQueryView = currentParams.has('view');
-            if (hadQueryView) {
+            const hadQueryRouting = currentParams.has('view') || currentParams.has('item');
+            if (hadQueryRouting) {
                 currentParams.delete('view');
+                currentParams.delete('item');
             }
             const nextSearch = currentParams.toString();
             const nextUrl = `${window.location.pathname}${nextSearch ? `?${nextSearch}` : ''}${nextHash}`;
-            if (hadQueryView || window.location.hash !== nextHash) {
+            if (hadQueryRouting || window.location.hash !== nextHash) {
                 try {
                     history.replaceState(null, '', nextUrl);
                 } catch (_) {
@@ -690,10 +693,11 @@
             const target = parseHash(event.currentTarget.hash);
             switchView(target.view, { itemId: target.itemId });
         });
-        const hasQueryView = new URLSearchParams(window.location.search).has('view');
+        const initialParams = new URLSearchParams(window.location.search);
+        const hasQueryRouting = initialParams.has('view') || initialParams.has('item');
         const initial = parseHash(window.location.hash);
         switchView(initial.view, {
-            updateHash: Boolean(window.location.hash) || hasQueryView,
+            updateHash: Boolean(window.location.hash) || hasQueryRouting,
             itemId: initial.itemId,
             openHood: initial.openHood,
             scrollTop: false
@@ -2640,7 +2644,7 @@
                     window.location.reload();
                 }
             });
-            navigator.serviceWorker.register('./sw.js?v=20261219h', { scope: './' })
+            navigator.serviceWorker.register('./sw.js?v=20261219j', { scope: './' })
                 .then((reg) => reg.update().catch(() => {}))
                 .catch((err) => {
                     console.warn('Service Worker non enregistré :', err);

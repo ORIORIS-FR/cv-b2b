@@ -324,6 +324,7 @@ const files = [
   'n8n/cv-event.json',
   'n8n/RAG_TEST.json',
   'n8n/sync-hub-cv.json',
+  'n8n/studio-video.json',
   'manifest.webmanifest'
 ];
 for (const f of files) {
