@@ -610,7 +610,7 @@
         state.activeView = view;
         state.pendingItemId = itemId || null;
 
-        document.querySelectorAll('[data-nav-view]').forEach((btn) => {
+        document.querySelectorAll('.hub-tab[data-nav-view]').forEach((btn) => {
             const isActive = btn.dataset.navView === view;
             btn.classList.toggle('is-active', isActive);
             if (isActive) {
@@ -2562,7 +2562,7 @@
                     window.location.reload();
                 }
             });
-            navigator.serviceWorker.register('./sw.js?v=20261219c', { scope: './' })
+            navigator.serviceWorker.register('./sw.js?v=20261219d', { scope: './' })
                 .then((reg) => reg.update().catch(() => {}))
                 .catch((err) => {
                     console.warn('Service Worker non enregistré :', err);
