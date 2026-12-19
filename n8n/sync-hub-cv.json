@@ -91,7 +91,7 @@
         "mode": "chooseBranch",
         "useDataOfInput": "1"
       },
-      "name": "Attendre fin de purge",
+      "name": "Attendre la fin du nettoyage",
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3.2,
       "position": [
@@ -111,7 +111,7 @@
         "jsonBody": "{\"filter\":{\"must\":[{\"key\":\"metadata.sync_scope\",\"match\":{\"value\":\"hub_auto_sync\"}}]}}",
         "options": {}
       },
-      "name": "Purger anciens chunks auto-sync",
+      "name": "Retirer les anciens passages du Hub",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
@@ -148,7 +148,7 @@
       "parameters": {
         "model": "nomic-embed-text:latest"
       },
-      "name": "Embeddings Ollama",
+      "name": "Vectoriser avec Ollama",
       "type": "@n8n/n8n-nodes-langchain.embeddingsOllama",
       "typeVersion": 1,
       "position": [
@@ -185,7 +185,7 @@
           }
         }
       },
-      "name": "Charger documents JSON",
+      "name": "Charger les textes et leurs sources",
       "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
       "typeVersion": 1.1,
       "position": [
@@ -200,7 +200,7 @@
         "chunkOverlap": 80,
         "options": {}
       },
-      "name": "Découper en chunks",
+      "name": "Découper le texte en passages",
       "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
       "typeVersion": 1,
       "position": [
@@ -248,19 +248,19 @@
       "main": [
         [
           {
-            "node": "Attendre fin de purge",
+            "node": "Attendre la fin du nettoyage",
             "type": "main",
             "index": 0
           },
           {
-            "node": "Purger anciens chunks auto-sync",
+            "node": "Retirer les anciens passages du Hub",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Attendre fin de purge": {
+    "Attendre la fin du nettoyage": {
       "main": [
         [
           {
@@ -271,18 +271,18 @@
         ]
       ]
     },
-    "Purger anciens chunks auto-sync": {
+    "Retirer les anciens passages du Hub": {
       "main": [
         [
           {
-            "node": "Attendre fin de purge",
+            "node": "Attendre la fin du nettoyage",
             "type": "main",
             "index": 1
           }
         ]
       ]
     },
-    "Embeddings Ollama": {
+    "Vectoriser avec Ollama": {
       "ai_embedding": [
         [
           {
@@ -293,7 +293,7 @@
         ]
       ]
     },
-    "Charger documents JSON": {
+    "Charger les textes et leurs sources": {
       "ai_document": [
         [
           {
@@ -304,11 +304,11 @@
         ]
       ]
     },
-    "Découper en chunks": {
+    "Découper le texte en passages": {
       "ai_textSplitter": [
         [
           {
-            "node": "Charger documents JSON",
+            "node": "Charger les textes et leurs sources",
             "type": "ai_textSplitter",
             "index": 0
           }

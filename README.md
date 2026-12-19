@@ -21,7 +21,7 @@
   - **Badges, Parcours & Exercices** : profils et portefeuilles publics (`Google Developer`, `Google Skills`, `n8n Academy`, `OpenAI Academy`, `Credly`, `GitHub ORIORIS-FR`), filtrage en 3 familles (**Badges**, **Parcours certifiants**, **Exercices** dont `GitHub Skills` et `Wild Code School`), vignettes locales avec aperçu PNG grand format intégré (`assets/badges/`).
   - **Workflows n8n** : rendu interactif permanent sur PC et mobile des exports dépersonnalisés via `<n8n-demo>` (`collapseformobile="false"`, montage à l'ouverture de l'onglet visible), fiche Problème / Architecture / Garde-fous, liens vers `orioris.com/labo-ia/`, JSON inspectable, blueprints publics et roadmap Multi-Agents.
   - **Docker & Cas** : topologie Zero Trust (`zero-trust`, `orchestration-ai`, `data-memory`, `agents-ops` avec `Agents Veille` & `Dozzle / Docker Desktop`), manifeste anonymisé [`infra/docker-compose.public.yml`](infra/docker-compose.public.yml) consultable en ligne et études de cas diagnostiques (`Symptôme` → `Preuves & Logs` → `Architecture` → `Vérification`).
-  - **Applis & ORIORIS** : mise en avant de la Bibliothèque Molécules TDAH (`orioris.com/molecules/`), Cockpit (`orioris.com/cockpit/`), **ORIORIS Video Lab** avec vidéo embarquée ([`assets/orioris-ecosystem.mp4`](assets/orioris-ecosystem.mp4)), carte des domaines et vitrine `Public` vs `Privé Docker`.
+  - **Applis & ORIORIS** présente la Bibliothèque Molécules TDAH, le Cockpit, les domaines et les applications publiques et privées. La [carte ORIORIS Video Lab](https://cv.orioris.com/#applis/orioris-video-lab) permet de choisir entre deux films et d’explorer le workflow qui produit les montages.
 - **« Sous le capot » intégré dans l'Assistant IA** : bouton engrenage dans le tiroir de chatbox affichant le statut live (avec explication CORS en aperçu local), les étapes du pipeline RAG et l’accès direct à `question-cv` et à la synchronisation du Hub.
 - **Impression PDF double format** :
   - **PDF CV** : mise en page A4 exacte (`210mm × 297mm`).
@@ -43,7 +43,8 @@ cv-b2b/
 │   ├── qr.js                   # Générateur QR Code SVG autonome (ISO/IEC 18004)
 │   ├── badges/                 # Visuels PNG et preuves JSON Open Badge 3.0 hébergés en local
 │   ├── icons/                  # Icônes navigateur, mobile et PWA (ORIORIS)
-│   └── orioris-ecosystem.mp4   # Vidéo de présentation générée via ORIORIS Video Lab (Remotion)
+│   ├── du-brief-au-mp4.mp4     # Parcours de production en cinq plans (24 s)
+│   └── orioris-ecosystem.mp4   # Présentation de l’écosystème (12 s)
 ├── scripts/
 │   └── sync-badges.py          # Script Python stdlib de synchro Credly & liaison Open Badge locale
 ├── infra/
@@ -61,6 +62,7 @@ cv-b2b/
 │   ├── cv-event.json           # Export public du workflow d'analytics anonyme
 │   ├── RAG_TEST.json           # Export public du pipeline d'ingestion vectorielle locale
 │   ├── sync-hub-cv.json        # Synchronisation quotidienne des sources publiques vers Qdrant
+│   ├── studio-video.json       # Circuit du Studio vidéo via MCP, export anonymisé
 │   ├── ♾️ Agent CV - Système ORIORIS.md
 │   └── ♾️RAG_TEST (Ingestion Locale).md
 ├── docs/
@@ -73,7 +75,7 @@ cv-b2b/
 
 ## 🎨 Vue d'ensemble des workflows n8n
 
-Les quatre workflows répondent aux visiteurs, comptent les interactions, indexent les fiches locales et synchronisent les sources publiques.
+Les quatre premiers workflows répondent aux visiteurs, comptent les interactions, indexent les fiches locales et synchronisent les sources publiques. Le cinquième produit les films en amont de leur publication sur le CV.
 
 ```mermaid
 flowchart LR
@@ -87,6 +89,10 @@ flowchart LR
     R --> Q
     style S fill:#695BB9,color:#fff,stroke:#483D8B
     E --> C[Compteurs agrégés]
+    B[Brief en français] --> M[Assistant via MCP] --> V[Studio vidéo n8n]
+    V --> D[(Versions PostgreSQL)]
+    V --> T[Remotion sous Docker] --> F[MP4]
+    F -->|Sélection manuelle| CV
     style Q fill:#137C9B,color:#fff,stroke:#0B5065
     style E fill:#3A9D77,color:#fff,stroke:#226348
     style I fill:#DE8C38,color:#111,stroke:#A85E17
@@ -123,6 +129,14 @@ Dans **Sous le capot**, le bouton **Synchronisation du Hub** ouvre la carte inte
 **Pour réutiliser l’export**, adaptez les domaines d’exemple, les profils Credly et GitHub, le chemin du catalogue Docker et l’adresse de Qdrant. Configurez les connexions Qdrant et Ollama dans n8n. Vérifiez la collection et le filtre de suppression avant activation.
 
 ---
+
+### 🎬 Studio vidéo — [`n8n/studio-video.json`](n8n/studio-video.json)
+
+[Du brief au MP4](assets/du-brief-au-mp4.mp4) raconte sa propre fabrication en cinq plans, au format 4:5 et sans son. Le lecteur propose aussi [L’écosystème ORIORIS](assets/orioris-ecosystem.mp4) au format 16:9. Le lien dans les expériences du CV A4 ouvre la carte des films. Depuis cette carte, **Explorer le workflow** affiche les [14 nœuds du Studio](https://cv.orioris.com/#workflows/studio-video).
+
+L’assistant prépare le montage JSON et transmet la commande via MCP. n8n gère les médias, appelle le moteur Remotion et suit le rendu. PostgreSQL conserve les versions pour reprendre un montage dans Remotion Studio. Seuls les films sélectionnés et le schéma anonymisé sont publics.
+
+L’export est inactif. Pour le réutiliser, configurez le serveur MCP et son authentification, la référence au workflow importé, votre API de rendu, le nom de composition, la connexion et les tables PostgreSQL. Le moteur et les sources du Studio restent privés.
 
 ## 🚀 Test en local & Évolution
 

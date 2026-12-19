@@ -1541,6 +1541,7 @@ body.modal-open {
 }
 
 n8n-demo {
+    --n8n-workflow-min-height: clamp(360px, 43vw, 500px);
     display: block;
     width: 100%;
     min-height: 320px;
@@ -1978,6 +1979,43 @@ n8n-demo {
     width: 100%;
     max-height: 220px;
     object-fit: cover;
+}
+
+.cv-video-link {
+    color: inherit;
+    font-weight: 700;
+    text-underline-offset: 0.15em;
+}
+
+.app-card.has-films {
+    scroll-margin-top: 145px;
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: center;
+    gap: 20px;
+}
+
+.film-info {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.has-films .hub-app-video-wrap {
+    margin: 0;
+}
+
+.has-films .hub-app-video {
+    height: clamp(340px, 40vw, 460px);
+    max-height: 60vh;
+    object-fit: contain;
+}
+
+@media (max-width: 760px) {
+    .app-card.has-films {
+        grid-template-columns: minmax(0, 1fr);
+    }
 }
 
 .chat-messages {

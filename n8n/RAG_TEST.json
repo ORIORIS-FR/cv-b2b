@@ -14,7 +14,7 @@
           "collectionConfig": ""
         }
       },
-      "name": "Insert into Vector Store",
+      "name": "Indexer dans Qdrant",
       "type": "@n8n/n8n-nodes-langchain.vectorStoreQdrant",
       "position": [
         480,
@@ -36,7 +36,7 @@
               },
               {
                 "name": "source_id",
-                "value": "={{ $('Local File Trigger1').first().json.path.split('/').pop() }}"
+                "value": "={{ $('Détecter une note modifiée').first().json.path.split('/').pop() }}"
               },
               {
                 "name": "revision",
@@ -46,7 +46,7 @@
           }
         }
       },
-      "name": "Load File Content & Metadata",
+      "name": "Charger le texte et ses métadonnées",
       "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
       "position": [
         592,
@@ -61,7 +61,7 @@
         "chunkOverlap": 50,
         "options": {}
       },
-      "name": "Split into Chunks",
+      "name": "Découper le texte en passages",
       "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
       "position": [
         592,
@@ -74,7 +74,7 @@
       "parameters": {
         "model": "nomic-embed-text:latest"
       },
-      "name": "Embeddings Ollama1",
+      "name": "Vectoriser avec Ollama",
       "type": "@n8n/n8n-nodes-langchain.embeddingsOllama",
       "position": [
         416,
@@ -88,7 +88,7 @@
         "fileSelector": "={{ $json.path }}",
         "options": {}
       },
-      "name": "Read/Write Files from Disk1",
+      "name": "Lire le fichier",
       "type": "n8n-nodes-base.readWriteFile",
       "position": [
         304,
@@ -109,7 +109,7 @@
           "usePolling": true
         }
       },
-      "name": "Local File Trigger1",
+      "name": "Détecter une note modifiée",
       "type": "n8n-nodes-base.localFileTrigger",
       "position": [
         64,
@@ -133,7 +133,7 @@
         "nodeCredentialType": "qdrantApi",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ { filter: { must: [{ key: 'metadata.sync_scope', match: { value: 'cv_notes' } }, { key: 'metadata.source_id', match: { value: $('Local File Trigger1').first().json.path.split('/').pop() } }, { key: 'metadata.revision', range: { lt: Number($execution.id) } }] } } }}",
+        "jsonBody": "={{ { filter: { must: [{ key: 'metadata.sync_scope', match: { value: 'cv_notes' } }, { key: 'metadata.source_id', match: { value: $('Détecter une note modifiée').first().json.path.split('/').pop() } }, { key: 'metadata.revision', range: { lt: Number($execution.id) } }] } } }}",
         "options": {}
       },
       "executeOnce": true,
@@ -141,62 +141,62 @@
     }
   ],
   "connections": {
-    "Split into Chunks": {
+    "Découper le texte en passages": {
       "ai_textSplitter": [
         [
           {
-            "node": "Load File Content & Metadata",
+            "node": "Charger le texte et ses métadonnées",
             "type": "ai_textSplitter",
             "index": 0
           }
         ]
       ]
     },
-    "Embeddings Ollama1": {
+    "Vectoriser avec Ollama": {
       "ai_embedding": [
         [
           {
-            "node": "Insert into Vector Store",
+            "node": "Indexer dans Qdrant",
             "type": "ai_embedding",
             "index": 0
           }
         ]
       ]
     },
-    "Read/Write Files from Disk1": {
+    "Lire le fichier": {
       "main": [
         [
           {
-            "node": "Insert into Vector Store",
+            "node": "Indexer dans Qdrant",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Load File Content & Metadata": {
+    "Charger le texte et ses métadonnées": {
       "ai_document": [
         [
           {
-            "node": "Insert into Vector Store",
+            "node": "Indexer dans Qdrant",
             "type": "ai_document",
             "index": 0
           }
         ]
       ]
     },
-    "Local File Trigger1": {
+    "Détecter une note modifiée": {
       "main": [
         [
           {
-            "node": "Read/Write Files from Disk1",
+            "node": "Lire le fichier",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Insert into Vector Store": {
+    "Indexer dans Qdrant": {
       "main": [
         [
           {

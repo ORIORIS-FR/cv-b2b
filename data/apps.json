@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-29",
+  "updatedAt": "2026-12-19",
   "items": [
     {
       "id": "bibliotheque-molecules-tdah",
@@ -137,17 +137,29 @@
     },
     {
       "id": "orioris-video-lab",
-      "name": "ORIORIS Video Lab (Remotion)",
-      "visibility": "Public (code & rendu)",
-      "status": "Vidéo embarquée",
+      "name": "ORIORIS Video Lab",
+      "visibility": "Films publics",
+      "status": "Studio local",
       "highlight": true,
-      "category": "Motion Design & Code",
-      "summary": "Studio de génération vidéo programmatique sous Remotion & React/TypeScript : scènes animées pilotées par code pour vulgariser l'écosystème ORIORIS et l'architecture des agents.",
-      "stack": ["Remotion", "React", "TypeScript", "FFmpeg"],
-      "videoPath": "assets/orioris-ecosystem.mp4",
-      "url": "https://orioris.com/",
-      "repoUrl": "https://github.com/ORIORIS-FR",
-      "aiPrompt": "Comment fonctionne ORIORIS Video Lab avec Remotion pour présenter l'écosystème ?"
+      "category": "Automatisation vidéo",
+      "summary": "J’ai conçu un studio qui transforme un brief en français en film. L’assistant prépare le découpage et transmet le montage JSON à n8n via MCP. PostgreSQL garde chaque version. Remotion génère le MP4 dans Docker et permet de reprendre le montage dans Remotion Studio.",
+      "stack": ["MCP", "n8n", "PostgreSQL", "Docker", "Remotion", "React", "TypeScript", "FFmpeg"],
+      "workflowId": "studio-video",
+      "films": [
+        {
+          "title": "Du brief au MP4",
+          "path": "assets/du-brief-au-mp4.mp4",
+          "duration": "24 s",
+          "description": "Cinq plans pour suivre la fabrication de ce film, de la demande initiale à la livraison du MP4. Format 4:5, sans son."
+        },
+        {
+          "title": "L’écosystème ORIORIS",
+          "path": "assets/orioris-ecosystem.mp4",
+          "duration": "12 s",
+          "description": "Une carte animée relie les outils et les projets ORIORIS. Format panoramique 16:9."
+        }
+      ],
+      "aiPrompt": "Qu’a réalisé Patrice avec ORIORIS Video Lab et comment fonctionne la production d’un film ?"
     }
   ]
 }

@@ -50,6 +50,10 @@
           "n8n",
           "Docker",
           "RAG",
+          "Qdrant",
+          "PostgreSQL",
+          "Obsidian",
+          "Remotion",
           "Change Management",
           "Customer Success"
         ]
@@ -61,7 +65,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/github-markdown-css/5.5.0/github-markdown.min.css">
-    <link rel="stylesheet" href="assets/styles.css?v=20261219g">
+    <link rel="stylesheet" href="assets/styles.css?v=20261219h">
 </head>
 <body>
 
@@ -266,7 +270,8 @@
                         </div>
                         <ul class="cv-exp-list editable" contenteditable="false">
                             <li>Déploiement d'une stack Docker auto-hébergée Zero Trust (Cloudflare Tunnel, Tailscale, PostgreSQL, routage LiteLLM).</li>
-                            <li>Conception de workflows et systèmes multi-agents sous n8n avec RAG local (Qdrant, Ollama, protocoles MCP / ACP).</li>
+                            <li>Conception de workflows et systèmes multi-agents sous n8n avec RAG local (Qdrant, Ollama) et protocoles MCP / ACP.</li>
+                            <li><a class="cv-video-link" href="https://cv.orioris.com/#applis/orioris-video-lab">ORIORIS Video Lab</a> · Automatisation du montage vidéo via MCP et n8n, suivi des versions dans PostgreSQL et rendu MP4 avec Remotion sous Docker.</li>
                             <li>n8n Foundations Pathway · Badges Google Cloud et OpenAI Academy · Exercices GitHub Skills.</li>
                             <li class="cv-parallel-line"><em>Activité parallèle : missions d'intérim en bâtiment (2025–2026).</em></li>
                         </ul>
@@ -318,11 +323,15 @@
                     <div class="cv-stack-list editable" contenteditable="false">
                         <div class="cv-stack-row">
                             <span class="cv-stack-label">Architecture &amp; Sécurité :</span>
-                            <span>Docker, Tailscale (Zero Trust), Cloudflare, PostgreSQL, Redis</span>
+                            <span>Docker, Docker Compose, Tailscale (Zero Trust), Cloudflare</span>
                         </div>
                         <div class="cv-stack-row">
                             <span class="cv-stack-label">IA, ADK/SDK &amp; Protocoles :</span>
-                            <span>Google ADK, SDK LLM, LiteLLM, Ollama, Qdrant, MCP / A2A</span>
+                            <span>Google ADK, SDK LLM, LiteLLM, Ollama, MCP / A2A</span>
+                        </div>
+                        <div class="cv-stack-row">
+                            <span class="cv-stack-label">RAG, PKM &amp; Données :</span>
+                            <span>Qdrant, PostgreSQL, Redis, Obsidian, Markdown</span>
                         </div>
                         <div class="cv-stack-row">
                             <span class="cv-stack-label">Orchestration &amp; Code :</span>
@@ -330,7 +339,7 @@
                         </div>
                         <div class="cv-stack-row">
                             <span class="cv-stack-label">Contexte &amp; Observabilité :</span>
-                            <span>AGENTS.md / SKILL.md, Obsidian (PKM), Dozzle &amp; Logs</span>
+                            <span>AGENTS.md / SKILL.md, Dozzle &amp; Logs</span>
                         </div>
                     </div>
 
@@ -467,7 +476,7 @@
     <!-- ================= SCRIPTS EN FIN DE BODY ================= -->
     <script src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
-    <script src="assets/qr.js?v=20261219g"></script>
-    <script src="assets/app.js?v=20261219g"></script>
+    <script src="assets/qr.js?v=20261219h"></script>
+    <script src="assets/app.js?v=20261219h"></script>
 </body>
 </html>

@@ -589,6 +589,9 @@
             }
         }
 
+        if (view === 'applis' && itemId === 'orioris-video-lab' && state.appsVisibilityFilter === 'private') {
+            section.querySelector('[data-app-vis="all"]')?.click();
+        }
         const candidates = section.querySelectorAll('[data-item-id]');
         let targetEl = null;
         candidates.forEach((node) => {
@@ -613,6 +616,7 @@
         const view = VALID_VIEWS.includes(rawView) ? rawView : 'cv';
         const { updateHash = true, itemId = null, scrollTop = true } = options;
 
+        if (view !== 'applis') document.querySelectorAll('.hub-app-video').forEach(video => video.pause());
         state.activeView = view;
         state.pendingItemId = itemId || null;
 
@@ -679,6 +683,12 @@
     }
 
     function initNavigation() {
+        document.querySelector('.cv-video-link')?.addEventListener('click', event => {
+            if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.currentTarget.isContentEditable) return;
+            event.preventDefault();
+            const target = parseHash(event.currentTarget.hash);
+            switchView(target.view, { itemId: target.itemId });
+        });
         const hasQueryView = new URLSearchParams(window.location.search).has('view');
         const initial = parseHash(window.location.hash);
         switchView(initial.view, {
@@ -892,7 +902,13 @@
         const loadPromise = fetchWorkflowJson(item.jsonPath);
 
         loadPromise.then((wf) => {
-            const serialized = JSON.stringify(wf);
+            // Le catalogue de l’aperçu n8n connaît l’icône Qdrant en 1.3.
+            // Conserver la version réelle dans le JSON consultable et téléchargeable.
+            const serialized = JSON.stringify({
+                ...wf,
+                nodes: wf.nodes.map(node => node.type === '@n8n/n8n-nodes-langchain.vectorStoreQdrant' && node.typeVersion === 1.4
+                    ? { ...node, typeVersion: 1.3 } : node)
+            });
             jsonCode.textContent = JSON.stringify(wf, null, 2);
             workflowSlotPayloads.set(slot, { serialized, demoMount, statusNote });
 
@@ -1553,6 +1569,10 @@
                     trackTarget: item.id || 'workflow'
                 });
                 if (repoLink) actions.appendChild(repoLink);
+                if (item.appId) actions.appendChild(el('a', {
+                    className: 'hub-btn hub-btn-primary', text: 'Voir les films',
+                    attrs: { href: '#applis/' + encodeURIComponent(item.appId) }
+                }));
 
                 const aiBtn = createAskAiButton(item.aiPrompt);
                 if (aiBtn) actions.appendChild(aiBtn);
@@ -1926,6 +1946,40 @@
 
     /* --- 7.5 APPLIS & CONSTELLATION --- */
 
+    function mountFilmPlayer(card, films) {
+        const available = films.filter(film => safeLocalTextPath(film.path, 'mp4|webm'));
+        if (!available.length) return;
+        const player = el('video', {
+            className: 'hub-app-video',
+            attrs: { controls: true, playsinline: true, preload: 'metadata' }
+        });
+        const caption = el('p', { className: 'hub-card-summary', attrs: { 'aria-live': 'polite' } });
+        const buttons = available.map(film => el('button', {
+            className: 'hub-filter-chip', attrs: { type: 'button' },
+            text: film.title + ' · ' + film.duration,
+            on: { click: () => selectFilm(film) }
+        }));
+        function selectFilm(film) {
+            if (player.getAttribute('src') === film.path) return;
+            player.pause();
+            player.setAttribute('aria-label', film.title);
+            player.src = film.path;
+            caption.textContent = film.description;
+            buttons.forEach((button, index) => {
+                const active = available[index] === film;
+                button.classList.toggle('is-active', active);
+                button.setAttribute('aria-pressed', String(active));
+            });
+        }
+        const info = el('div', { className: 'film-info' }, Array.from(card.children));
+        info.append(el('div', {
+            className: 'hub-filter-chips', attrs: { role: 'group', 'aria-label': 'Choisir un film' }
+        }, buttons), caption);
+        card.classList.add('has-films');
+        card.append(info, el('div', { className: 'hub-app-video-wrap' }, player));
+        selectFilm(available[0]);
+    }
+
     function renderApplisView() {
         const root = document.getElementById('applis-root');
         if (!root) return;
@@ -2025,6 +2079,7 @@
                     btn.setAttribute('aria-pressed', String(active));
                 });
 
+                appsGrid.querySelectorAll('video').forEach(video => video.pause());
                 clearEl(appsGrid);
                 const filtered = apps.filter((app) => {
                     if (state.appsVisibilityFilter === 'public') return !isPrivateApp(app);
@@ -2053,7 +2108,7 @@
                     card.appendChild(el('h3', { className: 'hub-card-title', text: app.name || '' }));
                     if (app.summary) card.appendChild(el('p', { className: 'hub-card-summary', text: app.summary }));
 
-                    if (safeVideo) {
+                    if (safeVideo && !app.films?.length) {
                         const videoEl = el('video', {
                             className: 'hub-app-video',
                             attrs: {
@@ -2071,6 +2126,10 @@
                     }
 
                     const actions = el('div', { className: 'hub-card-actions' });
+                    if (app.workflowId) actions.appendChild(el('a', {
+                        className: 'hub-btn hub-btn-primary', text: 'Explorer le workflow',
+                        attrs: { href: '#workflows/' + encodeURIComponent(app.workflowId) }
+                    }));
                     const appLink = createExternalLink(app.url, 'Voir en ligne', {
                         className: 'hub-btn hub-btn-primary',
                         iconClass: 'fas fa-arrow-up-right-from-square',
@@ -2090,8 +2149,11 @@
                     const aiBtn = createAskAiButton(app.aiPrompt);
                     if (aiBtn) actions.appendChild(aiBtn);
 
-                    if (actions.childNodes.length) card.appendChild(actions);
-                    appsGrid.appendChild(card);
+                    if (app.films?.length) mountFilmPlayer(card, app.films);
+                    const info = card.querySelector('.film-info');
+                    if (actions.childNodes.length) (info || card).appendChild(actions);
+                    if (info) appsGrid.prepend(card);
+                    else appsGrid.appendChild(card);
                 });
             };
 
@@ -2577,7 +2639,7 @@
                     window.location.reload();
                 }
             });
-            navigator.serviceWorker.register('./sw.js?v=20261219g', { scope: './' })
+            navigator.serviceWorker.register('./sw.js?v=20261219h', { scope: './' })
                 .then((reg) => reg.update().catch(() => {}))
                 .catch((err) => {
                     console.warn('Service Worker non enregistré :', err);

@@ -178,6 +178,8 @@ python scripts/sync-badges.py --local-only
 
 ## 4. Ajouter un workflow `<n8n-demo>` (`n8n/` + `data/workflows.json`)
 
+Le composant de prévisualisation affiche le nœud Qdrant en version 1.3 pour charger son icône. Le volet JSON et le fichier de synchronisation conservent la version 1.4. Vérifiez le logo dans les deux cartes d’indexation et les noms français des nœuds de lecture des notes.
+
 1. **Préparer l'export public dépersonnalisé** :
    - Exportez le workflow depuis n8n au format JSON.
    - Supprimez toute donnée sensible : identifiants de credentials, noms de comptes personnels, URL internes, chemins Windows/Linux locaux (remplacez par un libellé générique comme `CHEMIN_LOCAL_DES_NOTES_RAG`).
@@ -263,6 +265,8 @@ Ajoutez une entrée dans `"domains"` :
 > - `assets/app.js` détecte automatiquement les frontières privées ou isolées via le motif `/docker.*priv|priv|isol/i` appliqué à `domain`, `status` et `securityBoundary`. Pour un domaine **public actif** (`status: "Actif"`), évitez ces sous-chaînes dans `securityBoundary` (préférez par exemple *« séparé de l'infrastructure interne et des documents confidentiels »*).
 
 ### Ajouter une application (`data/apps.json`)
+
+Pour une carte avec plusieurs vidéos, utilisez `films` avec `title`, `path` (MP4 ou WebM local), `duration` et `description`. Le premier film est sélectionné à l’ouverture. Reliez `workflowId` à la fiche de `data/workflows.json` et `appId` à l’application pour le retour. Vérifiez les deux formats sur mobile, la pause au changement d’onglet et le lien du PDF. Seuls les fichiers destinés à la diffusion publique vont dans `assets/`.
 
 Ajoutez une entrée dans `"items"` :
 

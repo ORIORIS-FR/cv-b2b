@@ -1,0 +1,412 @@
+{
+  "name": "Studio vidéo via MCP",
+  "nodes": [
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ JSON.stringify(JSON.parse($json.chatInput)) }}",
+        "options": {}
+      },
+      "name": "Lire la commande",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        112,
+        688
+      ],
+      "id": "00000000-0000-4000-8005-000000000001"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://renderer.example.org/api/v1/renders",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Idempotency-Key",
+              "value": "={{ $json.id }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({compositionId:\"NomDeLaComposition\",inputProps:$json.montage}) }}",
+        "options": {}
+      },
+      "name": "Monter le film",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        560,
+        400
+      ],
+      "id": "00000000-0000-4000-8005-000000000002"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO studio.rendus (id, project, montage, status, result) VALUES ($1::uuid,$2,$3::jsonb,$4,$5::jsonb) ON CONFLICT (id) DO UPDATE SET status=EXCLUDED.status,result=EXCLUDED.result,updated_at=now() RETURNING id",
+        "options": {
+          "queryReplacement": "={{ [$json.id, $(\"Lire la commande\").first().json.project, JSON.stringify($json.inputProps), $json.status, JSON.stringify({id:$json.id,status:$json.status})] }}"
+        }
+      },
+      "name": "Mémoriser le montage",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        784,
+        400
+      ],
+      "id": "00000000-0000-4000-8005-000000000003"
+    },
+    {
+      "parameters": {
+        "amount": 10
+      },
+      "name": "Attendre le moteur",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1008,
+        400
+      ],
+      "id": "00000000-0000-4000-8005-000000000004"
+    },
+    {
+      "parameters": {
+        "url": "={{ \"https://renderer.example.org/api/v1/renders/\"+$(\"Monter le film\").first().json.id }}",
+        "options": {}
+      },
+      "name": "Lire le rendu",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1232,
+        336
+      ],
+      "id": "00000000-0000-4000-8005-000000000005"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "finished",
+              "leftValue": "={{ [\"completed\",\"failed\"].includes($json.status) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "name": "Rendu terminé",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1456,
+        400
+      ],
+      "id": "00000000-0000-4000-8005-000000000006"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE studio.rendus SET status=$2, result=$3::jsonb, updated_at=now() WHERE id=$1::uuid RETURNING project,id,status,result",
+        "options": {
+          "queryReplacement": "={{ [$json.id,$json.status,JSON.stringify({file:$json.outputFile ? \"out/\"+$json.outputFile : null,url:$json.downloadUrl ? \"https://renderer.example.org\"+$json.downloadUrl : null,error:$json.error})] }}"
+        }
+      },
+      "name": "Livrer le film",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1680,
+        400
+      ],
+      "id": "00000000-0000-4000-8005-000000000007"
+    },
+    {
+      "parameters": {
+        "mode": "expression",
+        "output": "={{ ['render','media','import','project'].indexOf($json.action ?? 'render') }}"
+      },
+      "name": "Choisir l’action",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        336,
+        656
+      ],
+      "id": "00000000-0000-4000-8005-000000000008"
+    },
+    {
+      "parameters": {
+        "url": "https://renderer.example.org/api/v1/media",
+        "options": {}
+      },
+      "name": "Lister les médias",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        560,
+        592
+      ],
+      "id": "00000000-0000-4000-8005-000000000009"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://renderer.example.org/api/v1/media",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.media) }}",
+        "options": {}
+      },
+      "name": "Importer le média",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        560,
+        784
+      ],
+      "id": "00000000-0000-4000-8005-000000000010"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT COALESCE(jsonb_agg(to_jsonb(v) ORDER BY updated_at DESC),'[]'::jsonb) AS versions FROM (SELECT id,project,montage,status,result,updated_at FROM studio.rendus WHERE project=$1 ORDER BY updated_at DESC LIMIT 20) v",
+        "options": {
+          "queryReplacement": "={{ [$json.project] }}"
+        }
+      },
+      "name": "Retrouver les versions",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        560,
+        976
+      ],
+      "id": "00000000-0000-4000-8005-000000000011"
+    },
+    {
+      "parameters": {
+        "authentication": "bearerAuth",
+        "path": "studio-video-exemple"
+      },
+      "name": "MCP Studio video",
+      "type": "@n8n/n8n-nodes-langchain.mcpTrigger",
+      "typeVersion": 2.1,
+      "position": [
+        -112,
+        0
+      ],
+      "id": "00000000-0000-4000-8005-000000000012"
+    },
+    {
+      "parameters": {
+        "description": "Reçoit une commande JSON sous forme de texte. Les actions media, import, project et render permettent de consulter la médiathèque, importer un fichier, retrouver les versions ou demander un rendu. Une nouvelle version possède un identifiant unique.",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "ID_DU_WORKFLOW_IMPORTE"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "chatInput": "={{ $fromAI('chatInput', 'Commande du studio vidéo encodée en texte JSON selon la description de l’outil.', 'string') }}"
+          },
+          "matchingColumns": [
+            "chatInput"
+          ],
+          "schema": [
+            {
+              "id": "chatInput",
+              "displayName": "chatInput",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "name": "studio_video",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        -40,
+        232
+      ],
+      "id": "00000000-0000-4000-8005-000000000013"
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "chatInput"
+            }
+          ]
+        }
+      },
+      "name": "Recevoir la commande vidéo",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -112,
+        688
+      ],
+      "id": "00000000-0000-4000-8005-000000000014"
+    }
+  ],
+  "connections": {
+    "Monter le film": {
+      "main": [
+        [
+          {
+            "node": "Mémoriser le montage",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mémoriser le montage": {
+      "main": [
+        [
+          {
+            "node": "Attendre le moteur",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Attendre le moteur": {
+      "main": [
+        [
+          {
+            "node": "Lire le rendu",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lire le rendu": {
+      "main": [
+        [
+          {
+            "node": "Rendu terminé",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rendu terminé": {
+      "main": [
+        [
+          {
+            "node": "Livrer le film",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Attendre le moteur",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lire la commande": {
+      "main": [
+        [
+          {
+            "node": "Choisir l’action",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Choisir l’action": {
+      "main": [
+        [
+          {
+            "node": "Monter le film",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Lister les médias",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Importer le média",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Retrouver les versions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "studio_video": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Studio video",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recevoir la commande vidéo": {
+      "main": [
+        [
+          {
+            "node": "Lire la commande",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
