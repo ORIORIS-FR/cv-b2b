@@ -18,7 +18,7 @@
 
     const ANSWER_LINKS = Object.freeze({
         cv: { label: 'CV A4', view: 'cv', internal: true },
-        badges: { label: 'Badges & Preuves', view: 'badges', internal: true },
+        badges: { label: 'Badges, Parcours & Exercices', view: 'badges', internal: true },
         workflows: { label: 'Workflows n8n', view: 'workflows', internal: true },
         docker: { label: 'Docker & Cas', view: 'docker', internal: true },
         bunker: { label: 'Docker & Cas', view: 'docker', internal: true },
@@ -76,22 +76,29 @@
     const PLATFORM_ORDER = ['Tous', 'n8n Academy', 'Google Skills', 'OpenAI Academy', 'GitHub Skills', 'Wild Code School'];
 
     // Les 3 familles du catalogue (champ "family" de data/badges.json).
-    const FAMILY_ORDER = ['Tous', 'Badge', 'Parcours certifiant', 'Exercice'];
+    const FAMILY_ORDER = ['Tous', 'Badge', 'Parcours', 'Exercice'];
     const FAMILY_LABELS = Object.freeze({
         'Tous': 'Tous',
         'Badge': 'Badges',
-        'Parcours certifiant': 'Parcours certifiants',
+        'Parcours': 'Parcours',
         'Exercice': 'Exercices'
     });
     const FAMILY_CLASS = Object.freeze({
         'Badge': 'cred-type--badge',
-        'Parcours certifiant': 'cred-type--parcours',
+        'Parcours': 'cred-type--parcours',
         'Exercice': 'cred-type--exercice'
+    });
+    const FAMILY_ACTION_LABELS = Object.freeze({
+        'Badge': 'Voir le badge',
+        'Parcours': 'Voir le parcours',
+        'Exercice': 'Voir l\'exercice'
     });
 
     function getItemFamily(item) {
-        const family = item && (item.family || item.credentialType);
-        return FAMILY_CLASS[family] ? family : 'Badge';
+        const raw = String((item && (item.family || item.credentialType)) || '').trim();
+        if (raw === 'Parcours' || raw === 'Parcours certifiant') return 'Parcours';
+        if (raw === 'Exercice' || raw === 'Exercice pratique' || raw === 'Lab') return 'Exercice';
+        return 'Badge';
     }
 
     const urlParams = new URLSearchParams(window.location.search);
@@ -937,7 +944,7 @@
 
     async function loadAllHubData() {
         const resources = [
-            { key: 'badges', path: 'data/badges.json', label: 'Badges & Preuves', rootId: 'badges-root' },
+            { key: 'badges', path: 'data/badges.json', label: 'Badges, Parcours & Exercices', rootId: 'badges-root' },
             { key: 'workflows', path: 'data/workflows.json', label: 'Workflows n8n', rootId: 'workflows-root' },
             { key: 'bunker', path: 'data/bunker.json', label: 'Infrastructure Docker', rootId: 'docker-root' },
             { key: 'cases', path: 'data/cases.json', label: 'Études de cas', rootId: 'docker-root' },
@@ -1029,6 +1036,14 @@
             className: 'badge-lightbox-img',
             attrs: { alt: '', decoding: 'async' }
         });
+        const certLink = el('a', {
+            id: 'badge-lightbox-cert',
+            className: 'hub-btn hub-btn-secondary hub-btn-sm',
+            attrs: { href: '#', target: '_blank', rel: 'noopener noreferrer', hidden: true }
+        }, [
+            el('i', { className: 'fas fa-file-pdf', attrs: { 'aria-hidden': 'true' } }),
+            el('span', { text: 'Certificat PDF' })
+        ]);
         const openRawLink = el('a', {
             id: 'badge-lightbox-raw',
             className: 'hub-btn hub-btn-ghost hub-btn-sm',
@@ -1053,7 +1068,7 @@
                 closeBtn
             ]),
             el('div', { className: 'badge-lightbox-body' }, [imgEl]),
-            el('div', { className: 'badge-lightbox-foot' }, [openRawLink, closeFooterBtn])
+            el('div', { className: 'badge-lightbox-foot' }, [certLink, openRawLink, closeFooterBtn])
         ]);
 
         modal = el('div', {
@@ -1090,9 +1105,11 @@
         const metaEl = document.getElementById('badge-lightbox-meta');
         const imgEl = document.getElementById('badge-lightbox-img');
         const rawLink = document.getElementById('badge-lightbox-raw');
+        const certLink = document.getElementById('badge-lightbox-cert');
 
         const titleText = item.title || 'Badge';
         const metaText = [item.platform, item.domain, item.date].filter(Boolean).join(' · ');
+        const certPdf = safeLocalTextPath(item.certificateFile, 'pdf');
 
         if (titleEl) titleEl.textContent = titleText;
         if (metaEl) metaEl.textContent = metaText;
@@ -1101,6 +1118,14 @@
             imgEl.alt = `Visuel ${titleText}`;
         }
         if (rawLink) rawLink.setAttribute('href', imgSrc);
+        if (certLink) {
+            if (certPdf) {
+                certLink.setAttribute('href', certPdf);
+                certLink.hidden = false;
+            } else {
+                certLink.hidden = true;
+            }
+        }
 
         modal.hidden = false;
         document.body.classList.add('modal-open');
@@ -1205,7 +1230,7 @@
             });
 
             countLabel.textContent = selectedPlatform === 'Tous' && selectedFamily === 'Tous'
-                ? 'Tous les badges, parcours certifiants et exercices'
+                ? 'Tous les badges, parcours et exercices'
                 : `Filtre actif : ${[selectedPlatform !== 'Tous' ? selectedPlatform : null, selectedFamily !== 'Tous' ? (FAMILY_LABELS[selectedFamily] || selectedFamily) : null].filter(Boolean).join(' · ')}`;
 
             clearEl(grid);
@@ -1289,8 +1314,10 @@
                 }
 
                 const actions = el('div', { className: 'hub-card-actions' });
+                const actionLabel = item.actionLabel || FAMILY_ACTION_LABELS[itemFamily] || 'Voir le visuel';
 
                 if (badgeImg) {
+                    const actionIcon = itemFamily === 'Parcours' ? 'fas fa-award' : 'fas fa-eye';
                     actions.appendChild(el('button', {
                         className: 'hub-btn hub-btn-primary',
                         attrs: { type: 'button' },
@@ -1298,59 +1325,22 @@
                             click: (event) => openBadgeLightbox(item, badgeImg, event.currentTarget)
                         }
                     }, [
-                        el('i', { className: 'fas fa-magnifying-glass-plus', attrs: { 'aria-hidden': 'true' } }),
-                        el('span', { text: 'Voir le badge' })
+                        el('i', { className: actionIcon, attrs: { 'aria-hidden': 'true' } }),
+                        el('span', { text: actionLabel })
                     ]));
                 } else {
                     const isGithubUrl = typeof item.proofUrl === 'string' && item.proofUrl.includes('github.com');
-                    const defaultLabel = isGithubUrl ? 'Voir le dépôt GitHub' : 'Ouvrir le lien';
-                    const proofLink = createExternalLink(item.proofUrl, item.proofLabel || defaultLabel, {
+                    const actionIcon = isGithubUrl ? 'fab fa-github' : (itemFamily === 'Exercice' ? 'fas fa-code' : 'fas fa-arrow-up-right-from-square');
+                    const mainLink = createExternalLink(item.proofUrl, actionLabel, {
                         className: 'hub-btn hub-btn-primary',
-                        iconClass: isGithubUrl ? 'fab fa-github' : 'fas fa-arrow-up-right-from-square',
+                        iconClass: actionIcon,
                         trackEventName: isGithubUrl ? 'click_git' : 'click_preuves',
                         trackTarget: item.id || 'exercice'
                     });
 
-                    if (proofLink) {
-                        actions.appendChild(proofLink);
-                    } else if (item.proofLabel) {
-                        actions.appendChild(el('span', {
-                            className: 'hub-proof-local',
-                            text: item.proofLabel
-                        }, []));
+                    if (mainLink) {
+                        actions.appendChild(mainLink);
                     }
-                }
-
-                const certPdf = safeLocalTextPath(item.certificateFile, 'pdf');
-                if (certPdf) {
-                    actions.appendChild(el('a', {
-                        className: 'hub-btn hub-btn-secondary hub-btn-sm',
-                        attrs: {
-                            href: certPdf,
-                            target: '_blank',
-                            rel: 'noopener noreferrer',
-                            title: 'Ouvrir le certificat PDF local'
-                        }
-                    }, [
-                        el('i', { className: 'fas fa-file-pdf', attrs: { 'aria-hidden': 'true' } }),
-                        el('span', { text: 'Certificat PDF' })
-                    ]));
-                }
-
-                const localJson = safeLocalJsonPath(item.localBadgeJson);
-                if (localJson) {
-                    actions.appendChild(el('a', {
-                        className: 'hub-btn hub-btn-ghost hub-btn-sm',
-                        attrs: {
-                            href: localJson,
-                            target: '_blank',
-                            rel: 'noopener noreferrer',
-                            title: 'Consulter les métadonnées Open Badge (JSON)'
-                        }
-                    }, [
-                        el('i', { className: 'fas fa-file-code', attrs: { 'aria-hidden': 'true' } }),
-                        el('span', { text: 'JSON Open Badge' })
-                    ]));
                 }
 
                 const aiBtn = createAskAiButton(item.aiPrompt);
@@ -2564,9 +2554,19 @@
 
     function initPwa() {
         if ('serviceWorker' in navigator && window.location.protocol !== 'file:') {
-            navigator.serviceWorker.register('./sw.js', { scope: './' }).catch((err) => {
-                console.warn('Service Worker non enregistré :', err);
+            const hadController = Boolean(navigator.serviceWorker.controller);
+            let refreshing = false;
+            navigator.serviceWorker.addEventListener('controllerchange', () => {
+                if (hadController && !refreshing) {
+                    refreshing = true;
+                    window.location.reload();
+                }
             });
+            navigator.serviceWorker.register('./sw.js?v=20261219c', { scope: './' })
+                .then((reg) => reg.update().catch(() => {}))
+                .catch((err) => {
+                    console.warn('Service Worker non enregistré :', err);
+                });
         }
 
         const installBtn = document.getElementById('btn-install-pwa');

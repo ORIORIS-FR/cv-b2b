@@ -306,7 +306,7 @@ def scan_local_badges(badges_data: dict) -> dict[str, int]:
                 "title": title,
                 "platform": platform,
                 "domain": infer_domain(title, skills, platform),
-                "family": "Parcours certifiant" if "pathway" in title.lower() else "Badge",
+                "family": "Parcours" if "pathway" in title.lower() else "Badge",
                 "date": issued_date or date.today().isoformat(),
                 "highlight": False,
                 "summary": summary or f"Formation en ligne ({title}).",

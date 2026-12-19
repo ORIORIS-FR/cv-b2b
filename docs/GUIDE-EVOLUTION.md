@@ -36,7 +36,7 @@ Ouvrez ensuite `http://localhost:8080` et testez :
 2. Le basculement Clair / Sombre (y compris sur les composants `<n8n-demo>`).
 3. L'aperçu d'impression **PDF CV** et **PDF Badges + QR**.
 
-> **Astuce cache navigateur / Service Worker (`sw.js`)** : si vous modifiez `index.html`, `assets/app.js`, `assets/styles.css` ou un visuel, faites un rafraîchissement forcé (**`Ctrl + F5`**) dans le navigateur. Lors d'une mise à jour importante du code front, incrémentez `CACHE_NAME` (ex. `'orioris-cv-v3'`) en ligne 1 de [`sw.js`](../sw.js) pour forcer la mise à jour sur mobile et PWA.
+> **Cache navigateur & Service Worker (`index.html` + `sw.js`)** : pour éviter qu'un navigateur ou mobile serve une ancienne version de `assets/app.js` ou `assets/styles.css` avec un `data/*.json` plus récent, les balises de [`index.html`](../index.html) portent un paramètre de version (`?v=20261219c`) repris dans [`sw.js`](../sw.js). Lorsque vous modifiez `assets/app.js` ou `assets/styles.css`, incrémentez ce suffixe `?v=...` dans `index.html` et `sw.js` (ainsi que `CACHE_NAME` en ligne 1 de `sw.js`).
 
 ---
 
@@ -60,11 +60,11 @@ Pour garder le CV A4, l'annexe PDF et l'aperçu de partage (LinkedIn / moteurs) 
 
 Le catalogue [`data/badges.json`](../data/badges.json) classe toutes les entrées en **3 familles** uniquement (champ `"family"`) :
 
-| Valeur exacte dans `"family"` | Bouton de filtre affiché | Usage et comportement du bouton principal |
+| Valeur exacte dans `"family"` | Filtre (`Famille :`) | Pastille & bouton principal unique sur la carte |
 | :--- | :--- | :--- |
-| **`"Badge"`** | **Badges** | Modules et badges de compétences (`n8n Academy`, `Google Skills`, `OpenAI Academy`). Avec `"badgeImage"`, le clic sur la miniature ou sur **Voir le badge** affiche le **PNG en grand** dans une fenêtre modale. |
-| **`"Parcours certifiant"`** | **Parcours certifiants** | Cursus complets regroupant plusieurs modules (ex. `n8n Foundations Pathway`). Affiche le **PNG en grand**, et peut proposer un bouton **Certificat PDF** via `"certificateFile"`. |
-| **`"Exercice"`** | **Exercices** | Exercices pratiques et dépôts de code réalisés (`GitHub Skills`, `Wild Code School`). Sans `"badgeImage"`, le bouton principal affiche **Voir le dépôt GitHub** vers `"proofUrl"`. |
+| **`"Badge"`** | **Badges** | Pastille **Badge** · bouton **Voir le badge** (ouvre le **PNG en grand** dans la visionneuse si `"badgeImage"` est présent, sinon ouvre `"proofUrl"`). |
+| **`"Parcours"`** | **Parcours** | Pastille **Parcours** · bouton **Voir le parcours** (ouvre le **PNG en grand** dans la visionneuse, avec un bouton **Certificat PDF** dans le pied de la fenêtre si `"certificateFile"` est renseigné). |
+| **`"Exercice"`** | **Exercices** | Pastille **Exercice** · bouton **Voir l'exercice** (ouvre directement le dépôt GitHub ou lien `"proofUrl"`). |
 
 ### Cas A — Ajouter un Badge ou un Parcours certifiant (avec visuel PNG)
 
@@ -89,9 +89,10 @@ Le catalogue [`data/badges.json`](../data/badges.json) classe toutes les entrée
 ```
 
 - **Champs optionnels supplémentaires** :
-  - `"certificateFile": "assets/badges/mon-certificat.pdf"` → ajoute un bouton **Certificat PDF** (sans espaces dans le nom du fichier).
-  - `"localBadgeJson": "assets/badges/mon-nouveau-badge.json"` → ajoute un petit bouton **JSON Open Badge** (100 % facultatif : voir encadré ci-dessous).
-- Notez que lorsque `"badgeImage"` est présent, la carte **n'affiche pas** de bouton sortant redondant vers Credly / OpenAI / Accredible (ces portefeuilles sont déjà regroupés en haut de la vue dans `"profiles"`). `"proofUrl"` reste simplement conservé dans le JSON comme référence pour le script `sync-badges.py`.
+  - `"actionLabel": "Texte personnalisé"` → remplace le libellé automatique (`Voir le badge` / `Voir le parcours` / `Voir l'exercice`) si besoin.
+  - `"certificateFile": "assets/badges/mon-certificat.pdf"` → ajoute un bouton **Certificat PDF** dans le pied de la visionneuse grand format (sans alourdir la carte).
+  - `"localBadgeJson": "assets/badges/mon-nouveau-badge.json"` → conserve l'archive JSON Open Badge nettoyée dans le dépôt (indexée par `sync-badges.py`, sans ajouter de bouton supplémentaire sur la carte).
+- Chaque carte conserve ainsi **un seul bouton d'action principal** adapté à sa famille (`Voir le badge`, `Voir le parcours` ou `Voir l'exercice`), accompagné du bouton **Questionner l'IA**.
 
 ### Cas B — Ajouter un Exercice pratique (GitHub Skills, Wild Code School, etc.)
 
@@ -113,17 +114,16 @@ Pour un dépôt d'exercice (sans image de badge), renseignez `"family": "Exercic
 }
 ```
 
-Si `"proofUrl"` contient `github.com`, le bouton principal affiche automatiquement l'icône GitHub et le libellé **Voir le dépôt GitHub** (personnalisable via `"proofLabel"` si besoin).
+Si `"proofUrl"` contient `github.com`, le bouton principal affiche automatiquement l'icône GitHub et le libellé **Voir l'exercice** (personnalisable via `"actionLabel"` si besoin).
 
 ### Valeurs courantes pour `"platform"`
 
 - Ordre des filtres configuré dans `PLATFORM_ORDER` ([`assets/app.js`](../assets/app.js)) : `"n8n Academy"`, `"Google Skills"`, `"OpenAI Academy"`, `"GitHub Skills"`, `"Wild Code School"`. Toute nouvelle plateforme ajoutée dans `data/badges.json` apparaît automatiquement à la suite dans la barre de filtres.
 
-### À quoi sert le bouton `JSON Open Badge` (et pourquoi il n'est pas partout) ?
+### Rôle des fichiers `.json` Open Badge dans `assets/badges/`
 
-- Le standard **Open Badge 3.0** (utilisé par Accredible pour n8n Academy, et sous forme d'API publique par Credly pour Google Cloud) fournit un fichier `.json` destiné aux **machines et plateformes RH/LMS** : il contient l'identifiant de l'émetteur, les critères du badge, la date d'émission et, pour Open Badge 3.0, une signature cryptographique (`DataIntegrityProof`).
-- En revanche, un module individuel **OpenAI Academy**, un badge **Google Skills** non publié sur Credly ou un **exercice GitHub** ne délivre pas de fichier Open Badge JSON.
-- C'est pourquoi `"localBadgeJson"` est **totalement facultatif** : s'il est présent, un bouton discret `JSON Open Badge` s'affiche à côté de `Voir le badge` ; s'il est absent, rien ne manque et l'affichage reste parfaitement homogène.
+- Le standard **Open Badge 3.0** (Accredible pour n8n Academy, API publique Credly pour Google Cloud) fournit un `.json` de métadonnées machine que `scripts/sync-badges.py` utilise pour identifier automatiquement le titre, la date et l'URL d'un badge déposé en local, après suppression de tout champ privé (`email`, `identityHash`, `salt`).
+- Les modules unitaires **OpenAI Academy**, les badges **Google Skills** hors Credly et les **exercices GitHub** n'en fournissent pas : `"localBadgeJson"` est donc purement optionnel et n'ajoute aucun bouton sur les cartes afin de garder une interface épurée à bouton unique.
 
 ### Pourquoi un visuel PNG ajouté dans `assets/badges/` peut ne pas s'afficher ? (Checklist dépannage)
 

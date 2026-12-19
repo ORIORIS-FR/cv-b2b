@@ -1,11 +1,11 @@
-const CACHE_NAME = 'orioris-cv-v2';
+const CACHE_NAME = 'orioris-cv-v3';
 
 const APP_SHELL_URLS = [
     './',
     './index.html',
-    './assets/styles.css',
-    './assets/app.js',
-    './assets/qr.js',
+    './assets/styles.css?v=20261219c',
+    './assets/app.js?v=20261219c',
+    './assets/qr.js?v=20261219c',
     './manifest.webmanifest',
     './assets/icons/icon-192.png',
     './assets/icons/icon-512.png'
@@ -40,8 +40,10 @@ self.addEventListener('fetch', (event) => {
     if (request.headers.has('range')) return;
     if (url.pathname.toLowerCase().endsWith('.mp4')) return;
 
+    const freshRequest = new Request(request, { cache: 'no-cache' });
+
     event.respondWith(
-        fetch(request)
+        fetch(freshRequest)
             .then((networkResponse) => {
                 if (networkResponse && networkResponse.ok && networkResponse.type === 'basic') {
                     const copy = networkResponse.clone();
