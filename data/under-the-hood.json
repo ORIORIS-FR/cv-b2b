@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-29",
+  "updatedAt": "2026-12-19",
   "title": "Architecture live de cv.orioris.com — Sous le capot",
   "subtitle": "Comment le hub sépare l'interface statique publique, les données JSON, les webhooks filtrés, le RAG Qdrant et l'analytics anonyme.",
   "layers": [
@@ -28,21 +28,29 @@
       "securityNote": "Aucun port entrant ouvert sur l'hébergement ; l'administration Docker reste isolée sur Tailscale."
     },
     {
-      "id": "rag-pipeline",
+      "id": "hub-sync",
       "step": "04",
+      "title": "Mise à jour des sources du CV",
+      "tech": "n8n, Ollama, Qdrant RAG_CV",
+      "summary": "À 03 h 30, heure de Paris, n8n relit le profil publié, les six catalogues du Hub, Credly, GitHub et le Labo IA. Il remplace les passages publics dans Qdrant. Les cinq fiches locales sont mises à jour séparément à chaque modification."
+    },
+    {
+      "id": "rag-pipeline",
+      "step": "05",
       "title": "Agent RAG factuel & routage résilient",
       "tech": "n8n AI Agent, LiteLLM (nom de modèle unifié), Qdrant RAG_CV, Ollama embeddings",
-      "summary": "L'agent interroge la collection vectorielle dédiée RAG_CV via des embeddings Ollama (nomic-embed-text) et s'appuie sur la passerelle LiteLLM pour assurer la continuité de modèle face aux quotas. Les consignes système imposent la distinction entre expérience, projet et apprentissage.",
+      "summary": "L’agent recherche les passages utiles dans RAG_CV grâce à Ollama. LiteLLM limite chaque tentative du modèle à 25 secondes. L’agent distingue expériences, projets et formations. Le navigateur transforme les marqueurs autorisés en boutons.",
       "securityNote": "Le corpus RAG_CV contient uniquement des fiches destinées à l'exposition publique, distinctes des notes privées."
     },
     {
       "id": "privacy-telemetry",
-      "step": "05",
+      "step": "06",
       "title": "Télémétrie anonyme séparée du chat",
       "tech": "Webhook cv-event, sessionStorage, navigator.sendBeacon",
       "summary": "Un second workflow indépendant (cv-event) agrège les interactions autorisées (vues, ouverture chat, questions, clics preuves/GitHub/ORIORIS) par campagne source/entreprise via un identifiant de session éphémère.",
       "securityNote": "Aucune recopie du texte des questions utilisateur ni stockage d'adresse IP brute dans les compteurs."
     }
   ],
-  "workflowHighlightId": "question-cv"
+  "workflowHighlightId": "question-cv",
+  "syncWorkflowId": "sync-hub-cv"
 }

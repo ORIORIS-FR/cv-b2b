@@ -1,0 +1,324 @@
+{
+  "name": "Synchroniser Hub et écosystème vers Qdrant RAG_CV",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 3,
+              "triggerAtMinute": 30
+            }
+          ]
+        }
+      },
+      "name": "Déclencheur quotidien 03h30",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        208
+      ],
+      "id": "00000000-0000-4000-8002-000000000001"
+    },
+    {
+      "parameters": {
+        "jsCode": "const sources = [\n  { source_id: 'hub_cv', title: 'Hub CV — Positionnement et recherche d’alternance', url: 'https://cv.example.org/index.html', kind: 'cv' },\n  { source_id: 'hub_badges', title: 'Hub CV — Badges et certifications vérifiables', url: 'https://cv.example.org/data/badges.json', kind: 'badges' },\n  { source_id: 'hub_workflows', title: 'Hub CV — Workflows n8n et blueprints', url: 'https://cv.example.org/data/workflows.json', kind: 'workflows' },\n  { source_id: 'hub_docker', title: 'Hub CV — Infrastructure Docker Zero Trust', url: 'https://cv.example.org/data/docker.json', kind: 'docker' },\n  { source_id: 'hub_cases', title: 'Hub CV — Études de cas et résolution des incidents', url: 'https://cv.example.org/data/cases.json', kind: 'cases' },\n  { source_id: 'hub_apps', title: 'Hub CV — Applications et outils du site', url: 'https://cv.example.org/data/apps.json', kind: 'apps' },\n  { source_id: 'hub_ecosystem', title: 'Hub CV — Domaines du site', url: 'https://cv.example.org/data/ecosystem.json', kind: 'ecosystem' },\n  { source_id: 'credly_badges', title: 'Credly — Profil public du candidat', url: 'https://www.credly.com/users/votre-profil/badges.json', kind: 'credly' },\n  { source_id: 'github_repos', title: 'GitHub — Dépôts publics de l’organisation', url: 'https://api.github.com/users/votre-organisation/repos?sort=updated&per_page=30', kind: 'github' },\n  { source_id: 'site_labo_ia', title: 'Site — Labo IA (example.org)', url: 'https://example.org/labo-ia/', kind: 'html' }\n];\nreturn sources.map((s) => ({ json: s }));"
+      },
+      "name": "Lister les sources publiques",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        208
+      ],
+      "id": "00000000-0000-4000-8002-000000000002"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "cv-rag-sync/1.0"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json, text/html"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "text"
+            }
+          },
+          "timeout": 15000
+        }
+      },
+      "name": "Télécharger chaque source",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        448,
+        208
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "id": "00000000-0000-4000-8002-000000000003"
+    },
+    {
+      "parameters": {
+        "jsCode": "const srcItems = $('Lister les sources publiques').all();\nconst resItems = $('Télécharger chaque source').all();\nconst syncedAt = new Date().toISOString().slice(0, 10);\n\nconst parseJson = (raw) => {\n  if (raw && typeof raw === 'object') return raw;\n  try {\n    return JSON.parse(String(raw || ''));\n  } catch {\n    return null;\n  }\n};\n\nconst stripHtml = (html) => String(html || '')\n  .replace(/<script\\b[^>]*>[\\s\\S]*?<\\/script>/gi, ' ')\n  .replace(/<style\\b[^>]*>[\\s\\S]*?<\\/style>/gi, ' ')\n  .replace(/<[^>]+>/g, ' ')\n  .replace(/&nbsp;/g, ' ')\n  .replace(/&amp;/g, '&')\n  .replace(/&quot;/g, '\"')\n  .replace(/&#39;/g, \"'\")\n  .replace(/\\s+/g, ' ')\n  .trim();\n\nconst out = [];\n\nfor (let i = 0; i < srcItems.length; i++) {\n  const src = srcItems[i].json || {};\n  const res = resItems[i]?.json || {};\n  const status = Number(res.statusCode ?? res.status ?? 0);\n  const rawBody = typeof res.body === 'string'\n    ? res.body\n    : (typeof res.data === 'string' ? res.data : JSON.stringify(res.body ?? res.data ?? ''));\n\n  if (status < 200 || status >= 300 || !rawBody || !rawBody.trim()) continue;\n\n  let content = '';\n  const data = ['cv','html'].includes(src.kind) ? null : parseJson(rawBody);\n\n  if (src.kind === 'cv') {\n    // Conserver uniquement l'en-tête et le résumé, sans les coordonnées de la colonne latérale.\n    const header = rawBody.match(/<header\\b[^>]*class=[\"']cv-header[\"'][^>]*>([\\s\\S]*?)<\\/header>/i)?.[1] || '';\n    const role = stripHtml(header.match(/<div\\b[^>]*class=[\"']cv-role\\b[^>]*>([\\s\\S]*?)<\\/div>/i)?.[1]);\n    const tagline = stripHtml(header.match(/<div\\b[^>]*class=[\"']cv-tagline\\b[^>]*>([\\s\\S]*?)<\\/div>/i)?.[1]);\n    const bio = stripHtml(rawBody.match(/<div\\b[^>]*class=[\"']cv-bio\\b[^>]*>([\\s\\S]*?)<\\/div>/i)?.[1]);\n    if (role && tagline && bio) content = [src.title, role, tagline, bio].join('\\n');\n  } else if (src.kind === 'badges' && data) {\n    const profiles = (data.profiles || []).map((p) => `- ${p.label} (${p.handle || ''}) : ${p.url || ''}`).join('\\n');\n    const items = (data.items || []).map((b) => `- [${b.platform || ''} · ${b.family || b.credentialType || ''}] ${b.title} (${b.date || ''}) : ${b.summary || ''} | Compétences: ${(b.skills || []).join(', ')} | Preuve: ${b.proofUrl || 'non liée'}`).join('\\n');\n    content = `[Source Hub Badges cv.example.org - maj ${data.updatedAt || syncedAt}]\\nProfils publics :\\n${profiles}\\n\\nParcours, badges et exercices :\\n${items}`;\n  } else if (src.kind === 'workflows' && data) {\n    const bps = (data.blueprints || []).map((bp) => `- ${bp.title} : ${bp.summary || ''} (${bp.url || ''})`).join('\\n');\n    const items = (data.items || []).map((w) => `- ${w.title} [${w.status || ''}] : Problème: ${w.problem || ''} | Architecture: ${w.architecture || ''}`).join('\\n');\n    const road = (data.roadmap || []).map((r) => `- ${r.title} [${r.status || ''}] : ${r.summary || ''}`).join('\\n');\n    content = `[Source Hub Workflows n8n cv.example.org]\\nBlueprints & Labo IA :\\n${bps}\\n\\nWorkflows :\\n${items}\\n\\nRoadmap :\\n${road}`;\n  } else if (src.kind === 'docker' && data) {\n    const layers = (data.layers || []).map((l) => {\n      const svcs = (l.services || []).map((s) => `  * ${s.name} (${s.exposure || ''}) : ${s.role || ''}`).join('\\n');\n      return `Couche ${l.title} : ${l.summary || ''}\\n${svcs}`;\n    }).join('\\n\\n');\n    content = `[Source Hub Docker Zero Trust cv.example.org]\\nManifeste anonymisé public : ${data.composePublicPath || ''}\\n${layers}`;\n  } else if (src.kind === 'cases' && data) {\n    const cases = (data.items || []).map((c) => {\n      const st = c.steps || {};\n      return `- ${c.title} [${c.tag || ''}] : Symptôme: ${st.symptom || ''} | Solution: ${st.solution || ''} | Vérification: ${st.verification || ''}`;\n    }).join('\\n');\n    content = `[Source Hub Études de cas cv.example.org]\\n${cases}`;\n  } else if (src.kind === 'apps' && data) {\n    const apps = (data.items || []).map((a) => `- ${a.name} [${a.visibility || ''} · ${a.status || ''}] (${a.category || ''}) : ${a.summary || ''} | URL: ${a.url || 'privé'}`).join('\\n');\n    content = `[Source Hub Applications & Outils Site cv.example.org]\\n${apps}`;\n  } else if (src.kind === 'ecosystem' && data) {\n    const doms = (data.domains || []).map((d) => `- ${d.domain} [${d.status || ''}] : ${d.role || ''} | Frontière: ${d.securityBoundary || ''}`).join('\\n');\n    content = `[Source Hub Constellation Site]\\n${doms}`;\n  } else if (src.kind === 'credly' && data) {\n    const badges = (data.data || []).map((b) => {\n      const tpl = b.badge_template || {};\n      return `- ${tpl.name || 'Badge Credly'} (délivré le ${b.issued_at_date || ''}) : ${tpl.description || ''} | URL: https://www.credly.com/badges/${b.id}`;\n    }).join('\\n');\n    content = `[Source Credly JSON public votre-profil]\\n${badges}`;\n  } else if (src.kind === 'github' && Array.isArray(data)) {\n    const repos = data\n      .filter((r) => r && !r.fork)\n      .slice(0, 20)\n      .map((r) => `- ${r.name} [${r.language || 'n/a'}, maj ${(r.pushed_at || '').slice(0, 10)}] : ${r.description || 'Sans description'} (${r.html_url})`)\n      .join('\\n');\n    content = `[Source GitHub public votre-organisation]\\n${repos}`;\n  } else if (src.kind === 'html') {\n    const cleanText = stripHtml(rawBody).slice(0, 6000);\n    if (cleanText) content = `[Source Page ${src.url}]\\n${cleanText}`;\n  }\n\n  if (content.trim()) {\n    out.push({\n      json: {\n        source_id: src.source_id,\n        title: src.title,\n        content: content.trim(),\n        synced_at: syncedAt,\n        sync_scope: 'hub_auto_sync'\n      }\n    });\n  }\n}\n\nfor (const id of ['hub_cv', 'hub_docker']) {\n  if (!out.some(item => item.json.source_id === id)) throw new Error('Synchronisation interrompue avant purge : ' + id + ' absent ou illisible');\n}\nreturn out;"
+      },
+      "name": "Formater les documents RAG",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        208
+      ],
+      "id": "00000000-0000-4000-8002-000000000004"
+    },
+    {
+      "parameters": {
+        "mode": "chooseBranch",
+        "useDataOfInput": "1"
+      },
+      "name": "Attendre fin de purge",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1120,
+        224
+      ],
+      "id": "00000000-0000-4000-8002-000000000005"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://qdrant.example.org/collections/RAG_CV/points/delete?wait=true",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "qdrantApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"filter\":{\"must\":[{\"key\":\"metadata.sync_scope\",\"match\":{\"value\":\"hub_auto_sync\"}}]}}",
+        "options": {}
+      },
+      "name": "Purger anciens chunks auto-sync",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        896,
+        304
+      ],
+      "executeOnce": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "id": "00000000-0000-4000-8002-000000000006"
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "qdrantCollection": {
+          "__rl": true,
+          "mode": "id",
+          "value": "RAG_CV"
+        },
+        "embeddingBatchSize": 50,
+        "options": {}
+      },
+      "name": "Indexer dans Qdrant RAG_CV",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreQdrant",
+      "typeVersion": 1.4,
+      "position": [
+        1376,
+        208
+      ],
+      "id": "00000000-0000-4000-8002-000000000007"
+    },
+    {
+      "parameters": {
+        "model": "nomic-embed-text:latest"
+      },
+      "name": "Embeddings Ollama",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOllama",
+      "typeVersion": 1,
+      "position": [
+        1344,
+        432
+      ],
+      "id": "00000000-0000-4000-8002-000000000008"
+    },
+    {
+      "parameters": {
+        "jsonMode": "expressionData",
+        "jsonData": "={{ $json.content }}",
+        "textSplittingMode": "custom",
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "sync_scope",
+                "value": "hub_auto_sync"
+              },
+              {
+                "name": "source_id",
+                "value": "={{ $json.source_id }}"
+              },
+              {
+                "name": "title",
+                "value": "={{ $json.title }}"
+              },
+              {
+                "name": "synced_at",
+                "value": "={{ $json.synced_at }}"
+              }
+            ]
+          }
+        }
+      },
+      "name": "Charger documents JSON",
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        1472,
+        432
+      ],
+      "id": "00000000-0000-4000-8002-000000000009"
+    },
+    {
+      "parameters": {
+        "chunkSize": 800,
+        "chunkOverlap": 80,
+        "options": {}
+      },
+      "name": "Découper en chunks",
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        1552,
+        640
+      ],
+      "id": "00000000-0000-4000-8002-000000000010"
+    }
+  ],
+  "connections": {
+    "Déclencheur quotidien 03h30": {
+      "main": [
+        [
+          {
+            "node": "Lister les sources publiques",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lister les sources publiques": {
+      "main": [
+        [
+          {
+            "node": "Télécharger chaque source",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Télécharger chaque source": {
+      "main": [
+        [
+          {
+            "node": "Formater les documents RAG",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Formater les documents RAG": {
+      "main": [
+        [
+          {
+            "node": "Attendre fin de purge",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Purger anciens chunks auto-sync",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Attendre fin de purge": {
+      "main": [
+        [
+          {
+            "node": "Indexer dans Qdrant RAG_CV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Purger anciens chunks auto-sync": {
+      "main": [
+        [
+          {
+            "node": "Attendre fin de purge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Embeddings Ollama": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Indexer dans Qdrant RAG_CV",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Charger documents JSON": {
+      "ai_document": [
+        [
+          {
+            "node": "Indexer dans Qdrant RAG_CV",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Découper en chunks": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Charger documents JSON",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Paris"
+  }
+}

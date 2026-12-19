@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-29",
+  "updatedAt": "2026-12-19",
   "blueprints": [
     {
       "title": "Directeur IA Russell — Orchestrateur multi-agents (orioris.com)",
@@ -98,17 +98,42 @@
         "Exécution strictement locale hors exposition internet",
         "Sélection préalable des seuls contenus destinés au public",
         "Export public dépersonnalisé sans chemin local ni credential",
-        "Réindexation maîtrisée en cas de refonte importante du corpus"
+        "Retrait des versions antérieures du même fichier après insertion"
       ],
       "steps": [
         "Trigger dossier local",
         "Lecture du fichier",
         "Découpage 500 / 50",
         "Embeddings Ollama",
-        "Insertion Qdrant RAG_CV"
+        "Insertion Qdrant RAG_CV",
+        "Retrait des anciennes versions"
       ],
       "repoUrl": "https://github.com/ORIORIS-FR/cv-b2b/blob/main/n8n/RAG_TEST.json",
       "aiPrompt": "Comment les documents sont-ils préparés et indexés dans Qdrant RAG_CV ?"
+    },
+    {
+      "id": "sync-hub-cv",
+      "title": "Synchroniser Hub et écosystème vers Qdrant RAG_CV",
+      "category": "Ingestion & Indexation",
+      "status": "Actif · Tous les jours à 03 h 30",
+      "jsonPath": "n8n/sync-hub-cv.json",
+      "problem": "Comment l’assistant retrouve-t-il un nouveau badge ou un changement de recherche d’alternance après sa publication sur le Hub ?",
+      "architecture": "Chaque nuit, n8n lit l’en-tête du CV, six fichiers JSON du Hub, Credly, GitHub et le Labo IA. Il structure les textes, remplace les passages publics dans Qdrant et conserve les cinq fiches locales.",
+      "guardrails": [
+        "Seuls le poste, l’accroche et le résumé sont extraits du CV",
+        "Arrêt avant purge si le profil ou la fiche Docker manque",
+        "Purge limitée aux passages du Hub par sync_scope"
+      ],
+      "steps": [
+        "Planification · Europe/Paris",
+        "Téléchargement des 10 sources",
+        "Extraction et contrôle",
+        "Purge ciblée du Hub",
+        "Découpage 800 / 80 et embeddings Ollama",
+        "Indexation Qdrant RAG_CV"
+      ],
+      "repoUrl": "https://github.com/ORIORIS-FR/cv-b2b/blob/main/n8n/sync-hub-cv.json",
+      "aiPrompt": "Comment les nouveautés du Hub sont-elles synchronisées dans Qdrant sans effacer les cinq fiches du CV ?"
     }
   ],
   "roadmap": [

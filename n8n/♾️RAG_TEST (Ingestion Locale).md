@@ -12,6 +12,7 @@ flowchart LR
     L --> S["Découpage en passages"]
     S --> E["Embeddings Ollama"]
     E --> Q[("Qdrant RAG_CV")]
+    Q --> P["Retrait des révisions précédentes du fichier"]
     Q --> A["Recherche par l'agent"]
     style N fill:#3A9D77,color:#fff,stroke:#226348
     style T fill:#137C9B,color:#fff,stroke:#0B5065
@@ -21,9 +22,9 @@ flowchart LR
 
 Le déclencheur local réagit aux ajouts et modifications dans le dossier monté pour n8n. Un nœud lit chaque fichier ; le chargeur de documents et le découpeur préparent des passages. Ollama calcule leurs embeddings, puis le nœud Qdrant les insère dans `RAG_CV`.
 
-## Limite importante
+## Remplacement d’une note
 
-Le stockage est en mode `insert`. Dans l'état observé, les passages indexés n'ont pas d'identifiant de fichier stable permettant de retirer à coup sûr les anciennes versions d'une note. Une modification peut donc laisser des doublons ou des passages obsolètes. Pour une mise à jour importante, il faut contrôler la collection et effectuer une réindexation maîtrisée, sans supposer que le fichier remplacé a effacé ses anciens passages.
+Chaque passage reçoit le périmètre `cv_notes`, le nom du fichier et le numéro de l’exécution. Après insertion, une requête Qdrant supprime uniquement les révisions plus anciennes du même fichier dans ce périmètre. Les passages issus de [la synchronisation du Hub](sync-hub-cv.json) restent en place. Le dossier contient des fichiers aux noms distincts. Un renommage ou une suppression nécessite de retirer séparément les passages associés à l’ancien nom.
 
 ## Confidentialité
 

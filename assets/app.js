@@ -2194,19 +2194,20 @@
         }
 
         panel.appendChild(el('div', { className: 'hub-view-actions', style: 'margin-top:2px' }, [
-            el('button', {
-                className: 'hub-btn hub-btn-primary',
+            ...[highlightId, data?.syncWorkflowId].filter(Boolean).map((id) => el('button', {
+                className: id === highlightId ? 'hub-btn hub-btn-primary' : 'hub-btn hub-btn-secondary',
                 attrs: { type: 'button' },
                 on: {
                     click: () => {
                         setChatHoodOpen(false);
-                        switchView('workflows', { updateHash: true, itemId: highlightId });
+                        setChatOpen(false);
+                        switchView('workflows', { updateHash: true, itemId: id });
                     }
                 }
             }, [
                 el('i', { className: 'fas fa-project-diagram', attrs: { 'aria-hidden': 'true' } }),
-                el('span', { text: `Workflow ${highlightId}` })
-            ]),
+                el('span', { text: id === highlightId ? `Workflow ${id}` : 'Synchronisation du Hub' })
+            ])),
             el('button', {
                 className: 'hub-btn hub-btn-secondary',
                 attrs: { type: 'button' },
@@ -2576,7 +2577,7 @@
                     window.location.reload();
                 }
             });
-            navigator.serviceWorker.register('./sw.js?v=20261219f', { scope: './' })
+            navigator.serviceWorker.register('./sw.js?v=20261219g', { scope: './' })
                 .then((reg) => reg.update().catch(() => {}))
                 .catch((err) => {
                     console.warn('Service Worker non enregistré :', err);
