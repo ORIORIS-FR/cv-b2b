@@ -2576,7 +2576,7 @@
                     window.location.reload();
                 }
             });
-            navigator.serviceWorker.register('./sw.js?v=20261219e', { scope: './' })
+            navigator.serviceWorker.register('./sw.js?v=20261219f', { scope: './' })
                 .then((reg) => reg.update().catch(() => {}))
                 .catch((err) => {
                     console.warn('Service Worker non enregistré :', err);
