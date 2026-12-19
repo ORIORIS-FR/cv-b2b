@@ -605,7 +605,8 @@
         targetEl.classList.remove('is-targeted');
         void targetEl.offsetWidth;
         targetEl.classList.add('is-targeted');
-        targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        const alignTop = targetEl.classList.contains('has-films') && window.matchMedia('(max-width: 760px)').matches;
+        targetEl.scrollIntoView({ behavior: 'smooth', block: alignTop ? 'start' : 'center' });
         window.setTimeout(() => {
             targetEl.classList.remove('is-targeted');
         }, 2600);

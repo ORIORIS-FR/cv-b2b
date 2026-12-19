@@ -1,10 +1,10 @@
-const CACHE_NAME = 'orioris-cv-v8';
+const CACHE_NAME = 'orioris-cv-v9';
 
 const APP_SHELL_URLS = [
     './',
     './index.html',
     './assets/styles.css?v=20261219h',
-    './assets/app.js?v=20261219h',
+    './assets/app.js?v=20261219i',
     './assets/qr.js?v=20261219h',
     './manifest.webmanifest',
     './assets/icons/icon-192.png',
