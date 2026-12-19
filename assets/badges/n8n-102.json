@@ -1,0 +1,75 @@
+{
+  "@context": [
+    "https://www.w3.org/ns/credentials/v2",
+    "https://purl.imsglobal.org/spec/ob/v3p0/context-3.0.3.json"
+  ],
+  "type": [
+    "VerifiableCredential",
+    "OpenBadgeCredential"
+  ],
+  "id": "https://eu.credential.net/1521c649-fc1b-4b0c-9e26-b50d7a90d2a8",
+  "name": "n8n102 - Integrations: APIs and Connected Workflows",
+  "description": "This badge confirms that the holder has completed n8n102: Integrations, the second course in the n8n Foundations program. The recipient can connect external systems through HTTP requests and webhooks, manage API authentication and credentials, design conditional and branching logic, transform data with code, and apply error handling across connected workflows.",
+  "image": {
+    "id": "https://eu.api.accredible.com/v1/credentials/9yxp82hz/artifact/badge",
+    "type": "Image"
+  },
+  "issuer": {
+    "type": "Profile",
+    "id": "did:web:eu.api.accredible.com:v1:verifiable_credential:organizations:10009949",
+    "name": "n8n GmbH",
+    "url": "https://n8n.io"
+  },
+  "validFrom": "2026-11-17T00:00:00Z",
+  "credentialSubject": {
+    "type": "AchievementSubject",
+    "identifier": [
+      {
+        "type": "IdentityObject",
+        "identityType": "emailAddress"
+      }
+    ],
+    "achievement": {
+      "id": "https://eu.credential.net/group/88734",
+      "type": "Achievement",
+      "achievementType": "CertificateOfCompletion",
+      "name": "n8n102 - Integrations: APIs and Connected Workflows",
+      "description": "This badge confirms that the holder has completed n8n102: Integrations, the second course in the n8n Foundations program. The recipient can connect external systems through HTTP requests and webhooks, manage API authentication and credentials, design conditional and branching logic, transform data with code, and apply error handling across connected workflows.",
+      "criteria": {
+        "narrative": "https://learn.n8n.io"
+      },
+      "tag": [
+        "API integration",
+        "REST API consumption",
+        "HTTP Request node",
+        "Request configuration (headers, query parameters, body)",
+        "Authentication in requests",
+        "Response handling and pagination",
+        "HTTP error handling",
+        "Webhook configuration",
+        "Webhook Trigger node",
+        "Webhook responses",
+        "Webhook security and production",
+        "Credential management",
+        "Credential types and troubleshooting",
+        "Conditional logic (IF and Switch nodes)",
+        "Iteration with Loop Over Items",
+        "Wait node",
+        "Error handling nodes",
+        "Data flow nodes (Merge, Split, Aggregate, Filter, Limit, Summarize)",
+        "Code node basics and patterns",
+        "Sub-workflows",
+        "Workflow execution order",
+        "n8n Data Tables"
+      ]
+    }
+  },
+  "proof": {
+    "type": "DataIntegrityProof",
+    "cryptosuite": "eddsa-rdfc-2022",
+    "created": "2026-12-19T12:59:55Z",
+    "verificationMethod": "did:web:eu.api.accredible.com:v1:verifiable_credential:organizations:10009949#15bab5f6-e2db-11f0-b094-0bb5b329fc2e",
+    "proofPurpose": "assertionMethod",
+    "proofValue": "z2ncd8aavWs2BD6EbEPFGRJ7jmJYZFAtqVHv3xbq4LcJJmiBMRk6qKMrminN8eZbd5UuxW7sueaRCi9Rsc9Z2g6Cq"
+  }
+}

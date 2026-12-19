@@ -1,0 +1,73 @@
+{
+  "@context": [
+    "https://www.w3.org/ns/credentials/v2",
+    "https://purl.imsglobal.org/spec/ob/v3p0/context-3.0.3.json"
+  ],
+  "type": [
+    "VerifiableCredential",
+    "OpenBadgeCredential"
+  ],
+  "id": "https://eu.credential.net/5ddad608-36d0-4356-bfe1-ef757daeb14f",
+  "name": "n8n101 - Essentials: Your First Workflows",
+  "description": "This badge confirms that the holder has completed n8n101: Essentials, the first course in the n8n Foundations program. The recipient has built their first workflows in n8n, understands how data moves between nodes, and can use triggers, expressions, data transformation, and credentials to automate real tasks.",
+  "image": {
+    "id": "https://eu.api.accredible.com/v1/credentials/20x2kdcp/artifact/badge",
+    "type": "Image"
+  },
+  "issuer": {
+    "type": "Profile",
+    "id": "did:web:eu.api.accredible.com:v1:verifiable_credential:organizations:10009949",
+    "name": "n8n GmbH",
+    "url": "https://n8n.io"
+  },
+  "validFrom": "2026-10-24T00:00:00Z",
+  "credentialSubject": {
+    "type": "AchievementSubject",
+    "identifier": [
+      {
+        "type": "IdentityObject",
+        "identityType": "emailAddress"
+      }
+    ],
+    "achievement": {
+      "id": "https://eu.credential.net/group/88733",
+      "type": "Achievement",
+      "achievementType": "CertificateOfCompletion",
+      "name": "n8n101 - Essentials: Your First Workflows",
+      "description": "This badge confirms that the holder has completed n8n101: Essentials, the first course in the n8n Foundations program. The recipient has built their first workflows in n8n, understands how data moves between nodes, and can use triggers, expressions, data transformation, and credentials to automate real tasks.",
+      "criteria": {
+        "narrative": "https://learn.n8n.io"
+      },
+      "tag": [
+        "Workflow automation",
+        "Visual workflow design",
+        "n8n canvas navigation",
+        "Credentials setup and management",
+        "Building and running workflows",
+        "Understanding n8n data structure",
+        "Working with items and JSON",
+        "Data transformation",
+        "Data manipulation",
+        "Merging data from multiple sources",
+        "n8n expressions",
+        "Referencing data from previous nodes",
+        "Debugging expressions",
+        "Working with binary data"
+      ]
+    }
+  },
+  "evidence": [
+    {
+      "type": "Evidence",
+      "description": "n8n N8N101 Certificate _ n8n.pdf"
+    }
+  ],
+  "proof": {
+    "type": "DataIntegrityProof",
+    "cryptosuite": "eddsa-rdfc-2022",
+    "created": "2026-12-19T13:21:20Z",
+    "verificationMethod": "did:web:eu.api.accredible.com:v1:verifiable_credential:organizations:10009949#15bab5f6-e2db-11f0-b094-0bb5b329fc2e",
+    "proofPurpose": "assertionMethod",
+    "proofValue": "z5hhdsBAFmf2eEi4kwTjruyyKKzJYQJXG9RejrqZUV3N4CGBWhedsAwyt4GMkGhyGxxsf2TRXZvtWyMq1MyJzD2Sm"
+  }
+}

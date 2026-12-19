@@ -1,0 +1,65 @@
+{
+  "@context": [
+    "https://www.w3.org/ns/credentials/v2",
+    "https://purl.imsglobal.org/spec/ob/v3p0/context-3.0.3.json"
+  ],
+  "type": [
+    "VerifiableCredential",
+    "OpenBadgeCredential"
+  ],
+  "id": "https://eu.credential.net/11245676-11ff-4bd9-8c83-45f458c84c10",
+  "name": "n8n103 — In Practice: AI, Testing, and Best Practices",
+  "description": "This badge confirms that the holder has completed n8n103: In Practice, the third course in the n8n Foundations program. The recipient can build AI-powered workflows using AI nodes and the AI Agent node, apply structured testing and debugging strategies, and organize workflows for reliable production use.",
+  "image": {
+    "id": "https://eu.api.accredible.com/v1/credentials/kvdoelto/artifact/badge",
+    "type": "Image"
+  },
+  "issuer": {
+    "type": "Profile",
+    "id": "did:web:eu.api.accredible.com:v1:verifiable_credential:organizations:10009949",
+    "name": "n8n GmbH",
+    "url": "https://n8n.io"
+  },
+  "validFrom": "2026-11-04T00:00:00Z",
+  "credentialSubject": {
+    "type": "AchievementSubject",
+    "identifier": [
+      {
+        "type": "IdentityObject",
+        "identityType": "emailAddress"
+      }
+    ],
+    "achievement": {
+      "id": "https://eu.credential.net/group/88738",
+      "type": "Achievement",
+      "achievementType": "Achievement",
+      "name": "n8n103 — In Practice: AI, Testing, and Best Practices",
+      "description": "This badge confirms that the holder has completed n8n103: In Practice, the third course in the n8n Foundations program. The recipient can build AI-powered workflows using AI nodes and the AI Agent node, apply structured testing and debugging strategies, and organize workflows for reliable production use.",
+      "criteria": {
+        "narrative": "https://learn.n8n.io"
+      },
+      "tag": [
+        "AI workflow design in n8n",
+        "AI Agent node configuration",
+        "Working with AI tools and memory",
+        "Chains vs agents",
+        "Prompt design for workflow context",
+        "Workflow testing strategies",
+        "Pinned data and mock data",
+        "Workflow debugging",
+        "Try/Catch error handling",
+        "Error workflows",
+        "Workflow documentation and naming conventions",
+        "Production monitoring and recovery"
+      ]
+    }
+  },
+  "proof": {
+    "type": "DataIntegrityProof",
+    "cryptosuite": "eddsa-rdfc-2022",
+    "created": "2026-12-19T13:20:22Z",
+    "verificationMethod": "did:web:eu.api.accredible.com:v1:verifiable_credential:organizations:10009949#15bab5f6-e2db-11f0-b094-0bb5b329fc2e",
+    "proofPurpose": "assertionMethod",
+    "proofValue": "z3DXHQXnaqXVzvvynfsfMjsKrPwaymrVTNN9yEVEYcY31ox4wh4e3x8CEL9ZZ4ySw45FNvCsxcCZmvQiq8uMq9QCH"
+  }
+}

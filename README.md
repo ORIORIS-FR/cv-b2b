@@ -4,7 +4,7 @@
 
 # Hub B2B Interactif — `cv.orioris.com`
 
-**CV A4 multi-thèmes, preuves vérifiables, workflows n8n interactifs, architecture Docker Zero Trust, études de cas et copilote RAG factuel.**
+**CV A4 multi-thèmes, badges & exercices pratiques, workflows n8n interactifs (PC & mobile), architecture Docker Zero Trust, études de cas et copilote RAG factuel.**
 
 [🌐 cv.orioris.com](https://cv.orioris.com) · [💻 Projets GitHub](https://git.orioris.com) · [✨ ORIORIS](https://orioris.com)
 
@@ -18,8 +18,8 @@
 
 - **5 vues navigables par ancres** (`#cv`, `#badges`, `#workflows`, `#docker`, `#applis`) avec bascule thème Clair / Sombre (`Executive Tech`) :
   - **CV A4** : 3 mises en page imprimables (`Moderne`, `ATS`, `Impact`), édition inline désactivée par défaut, liens directs vers les preuves et rapport public [AssessFirst.pdf](AssessFirst.pdf).
-  - **Badges & Preuves** : profils publics vérifiés (`Google Skills`, `Google Developer`, `n8n Accredible`, `OpenAI Academy`, `Credly`), vignettes locales et preuves **Open Badge 3.0** (`assets/badges/`) avec catalogue filtrable des parcours certifiants et Skill Badges.
-  - **Workflows n8n** : rendu interactif des exports dépersonnalisés via `<n8n-demo>` (chargement paresseux au clic sur l'onglet), fiche Problème / Architecture / Garde-fous, liens vers `orioris.com/labo-ia/`, JSON inspectable, blueprints publics et roadmap Multi-Agents.
+  - **Badges, Parcours & Exercices** : profils et portefeuilles publics (`Google Developer`, `Google Skills`, `n8n Academy`, `OpenAI Academy`, `Credly`, `GitHub ORIORIS-FR`), filtrage en 3 familles (**Badges**, **Parcours certifiants**, **Exercices** dont `GitHub Skills` et `Wild Code School`), vignettes locales avec aperçu PNG grand format intégré (`assets/badges/`).
+  - **Workflows n8n** : rendu interactif permanent sur PC et mobile des exports dépersonnalisés via `<n8n-demo>` (`collapseformobile="false"`, montage à l'ouverture de l'onglet visible), fiche Problème / Architecture / Garde-fous, liens vers `orioris.com/labo-ia/`, JSON inspectable, blueprints publics et roadmap Multi-Agents.
   - **Docker & Cas** : topologie Zero Trust (`zero-trust`, `orchestration-ai`, `data-memory`, `agents-ops` avec `Agents Veille` & `Dozzle / Docker Desktop`), manifeste anonymisé [`infra/docker-compose.public.yml`](infra/docker-compose.public.yml) consultable en ligne et études de cas diagnostiques (`Symptôme` → `Preuves & Logs` → `Architecture` → `Vérification`).
   - **Applis & ORIORIS** : mise en avant de la Bibliothèque Molécules TDAH (`orioris.com/molecules/`), Cockpit (`orioris.com/cockpit/`), **ORIORIS Video Lab** avec vidéo embarquée ([`assets/orioris-ecosystem.mp4`](assets/orioris-ecosystem.mp4)), carte des domaines et vitrine `Public` vs `Privé Docker`.
 - **« Sous le capot » intégré dans l'Assistant IA** : bouton engrenage dans le tiroir de chatbox affichant le statut live (avec explication CORS en aperçu local), les étapes du pipeline RAG et l'accès direct au workflow `question-cv`.
@@ -49,7 +49,7 @@ cv-b2b/
 ├── infra/
 │   └── docker-compose.public.yml # Manifeste Docker Compose anonymisé (sans secret ni chemin privé)
 ├── data/
-│   ├── badges.json             # Profils publics vérifiés, preuves et certifications
+│   ├── badges.json             # Profils publics, badges, parcours certifiants et exercices
 │   ├── workflows.json          # Fiches workflows n8n, blueprints publics et roadmap
 │   ├── bunker.json             # Principes Zero Trust et couches de l'infrastructure Docker
 │   ├── cases.json              # Études de cas diagnostiques intégrées dans Docker & Cas

@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-13",
+  "updatedAt": "2026-12-19",
   "profiles": [
     {
       "id": "gdev",
@@ -17,15 +17,15 @@
     },
     {
       "id": "n8n_wallet",
-      "label": "n8n Accredible Wallet",
-      "handle": "Foundations Pathway complet",
+      "label": "n8n Academy",
+      "handle": "Wallet Accredible",
       "url": "https://badges.n8n.io/profile/orioris/wallet",
-      "badge": "Wallet vérifié"
+      "badge": "Wallet public"
     },
     {
       "id": "openai_wallet",
       "label": "OpenAI Academy",
-      "handle": "Wallet officiel OpenAI Academy",
+      "handle": "Wallet OpenAI Academy",
       "url": "https://oaiacademy.credential.net/profile/patricevayne231834/wallet",
       "badge": "Wallet public"
     },
@@ -34,7 +34,7 @@
       "label": "Credly",
       "handle": "patrice-vayne (Google Cloud Skill Badges)",
       "url": "https://www.credly.com/users/patrice-vayne/badges/credly",
-      "badge": "Profil vérifié"
+      "badge": "Profil public"
     },
     {
       "id": "github",
@@ -50,10 +50,10 @@
       "title": "n8n Foundations Pathway",
       "platform": "n8n Academy",
       "domain": "Automatisation & Workflows",
-      "credentialType": "Parcours certifiant",
+      "family": "Parcours certifiant",
       "date": "2026-11-17",
       "highlight": true,
-      "summary": "Parcours complet validant la conception, l'intégration d'APIs, l'usage de l'IA, les tests et les bonnes pratiques d'exploitation sur n8n.",
+      "summary": "Parcours complet (N8N101, N8N102, N8N103) : conception de workflows, intégration d'APIs, usage de l'IA, tests et bonnes pratiques d'exploitation sur n8n.",
       "skills": [
         "n8n",
         "Orchestration",
@@ -62,18 +62,20 @@
         "Tests & Fiabilité"
       ],
       "proofUrl": "https://badges.n8n.io/920bdc8a-1c99-4f5e-9242-a4ad899b56f0",
-      "proofLabel": "Badge n8n vérifié",
-      "aiPrompt": "Que valide le parcours certifiant n8n Foundations Pathway dans le profil de Patrice Vayne ?"
+      "aiPrompt": "Que couvre le parcours n8n Foundations Pathway suivi par Patrice Vayne ?",
+      "badgeImage": "assets/badges/n8n-foundations-pathway.png",
+      "localBadgeJson": "assets/badges/n8n-foundations-pathway.json",
+      "certificateFile": "assets/badges/n8n-foundations-certificat.pdf"
     },
     {
       "id": "n8n-103",
       "title": "N8N103 — In Practice: AI, Testing & Best Practices",
       "platform": "n8n Academy",
       "domain": "Automatisation & Workflows",
-      "credentialType": "Certificat",
+      "family": "Badge",
       "date": "2026-11-04",
       "highlight": true,
-      "summary": "Certification pratique obtenue sur les agents IA dans n8n, la gestion d'erreurs, les jeux de test et la robustesse en production.",
+      "summary": "Agents IA dans n8n, gestion d'erreurs, jeux de test et robustesse des workflows en production.",
       "skills": [
         "AI Agents n8n",
         "Gestion d'erreurs",
@@ -81,15 +83,16 @@
         "Bonnes pratiques"
       ],
       "proofUrl": "https://badges.n8n.io/11245676-11ff-4bd9-8c83-45f458c84c10",
-      "proofLabel": "Badge n8n vérifié",
-      "aiPrompt": "Quels sujets couvre le certificat N8N103 dans le parcours n8n Academy ?"
+      "aiPrompt": "Quels sujets couvre le module N8N103 de n8n Academy ?",
+      "badgeImage": "assets/badges/n8n-103.png",
+      "localBadgeJson": "assets/badges/n8n-103.json"
     },
     {
       "id": "n8n-102",
       "title": "N8N102 — Integrations, APIs & Connected Workflows",
       "platform": "n8n Academy",
       "domain": "Automatisation & Workflows",
-      "credentialType": "Certificat",
+      "family": "Badge",
       "date": "2026-11-17",
       "highlight": false,
       "summary": "Connexion de services tiers via HTTP Request, webhooks, transformations de données JSON et gestion des authentifications.",
@@ -100,15 +103,16 @@
         "Manipulation JSON"
       ],
       "proofUrl": "https://badges.n8n.io/1521c649-fc1b-4b0c-9e26-b50d7a90d2a8",
-      "proofLabel": "Badge n8n vérifié",
-      "aiPrompt": "Comment les compétences N8N102 sur les APIs et webhooks s'appliquent-elles sur cv.orioris.com ?"
+      "aiPrompt": "Comment les compétences N8N102 sur les APIs et webhooks s'appliquent-elles sur cv.orioris.com ?",
+      "badgeImage": "assets/badges/n8n-102.png",
+      "localBadgeJson": "assets/badges/n8n-102.json"
     },
     {
       "id": "n8n-101",
       "title": "N8N101 — Essentials: Your First Workflows",
       "platform": "n8n Academy",
       "domain": "Automatisation & Workflows",
-      "credentialType": "Certificat",
+      "family": "Badge",
       "date": "2026-10-24",
       "highlight": false,
       "summary": "Fondamentaux de la logique nodale, routage conditionnel, expressions et structuration de flux automatisés.",
@@ -117,16 +121,17 @@
         "Expressions n8n",
         "Routage conditionnel"
       ],
-      "proofUrl": "https://badges.n8n.io/5ddad608-36d0-4356-bfe1-ef757daeb14f#acc.zWYiqZuK",
-      "proofLabel": "Badge n8n vérifié",
-      "aiPrompt": "Que couvre le certificat N8N101 dans le parcours n8n Academy ?"
+      "proofUrl": "https://badges.n8n.io/5ddad608-36d0-4356-bfe1-ef757daeb14f",
+      "aiPrompt": "Que couvre le module N8N101 de n8n Academy ?",
+      "badgeImage": "assets/badges/n8n-101.png",
+      "localBadgeJson": "assets/badges/n8n-101.json"
     },
     {
       "id": "n8n-qs101",
       "title": "QS101 — n8n Quickstart",
       "platform": "n8n Academy",
       "domain": "Automatisation & Workflows",
-      "credentialType": "Certificat",
+      "family": "Badge",
       "date": "2026-10-17",
       "highlight": false,
       "summary": "Prise en main de l'éditeur visuel, des déclencheurs et du débogage d'exécutions dans n8n.",
@@ -136,18 +141,19 @@
         "Automatisation"
       ],
       "proofUrl": "https://badges.n8n.io/cc3dd04d-d3ad-4448-ac02-c13344eba74f",
-      "proofLabel": "Badge n8n vérifié",
-      "aiPrompt": "Quelle est la progression du parcours QS101 jusqu'à N8N103 sur n8n Academy ?"
+      "aiPrompt": "Quelle est la progression de QS101 jusqu'à N8N103 sur n8n Academy ?",
+      "badgeImage": "assets/badges/n8n-qs101.png",
+      "localBadgeJson": "assets/badges/n8n-qs101.json"
     },
     {
       "id": "google-vertex-gemini-api",
       "title": "Explore Generative AI with the Vertex AI Gemini API",
       "platform": "Google Skills",
       "domain": "IA Générative",
-      "credentialType": "Skill Badge",
+      "family": "Badge",
       "date": "2026-12-01",
       "highlight": true,
-      "summary": "Skill Badge Google Cloud (intermédiaire) validé par évaluation pratique : génération multimodale texte/image/vidéo et function calling avec l'API Gemini sur Vertex AI.",
+      "summary": "Skill Badge Google Cloud (intermédiaire) : génération multimodale texte/image/vidéo et function calling avec l'API Gemini sur Vertex AI.",
       "skills": [
         "Vertex AI",
         "Gemini API",
@@ -155,8 +161,7 @@
         "Multimodal"
       ],
       "proofUrl": "https://www.credly.com/badges/a3c7abdb-4d29-47e6-82f9-48e6fc7a2551",
-      "proofLabel": "Badge Credly vérifié",
-      "aiPrompt": "Quelles compétences valide le Skill Badge Explore Generative AI with the Vertex AI Gemini API ?",
+      "aiPrompt": "Quelles compétences couvre le Skill Badge Explore Generative AI with the Vertex AI Gemini API ?",
       "badgeImage": "assets/badges/google-vertex-gemini-api.png",
       "localBadgeJson": "assets/badges/google-vertex-gemini-api.json"
     },
@@ -165,10 +170,10 @@
       "title": "Set Up an App Dev Environment on Google Cloud",
       "platform": "Google Skills",
       "domain": "Cloud & Productivité",
-      "credentialType": "Skill Badge",
+      "family": "Badge",
       "date": "2026-11-29",
       "highlight": true,
-      "summary": "Skill Badge pratique Google Cloud (Infrastructure Modernization) : déploiement d'environnements applicatifs, Cloud Storage, Cloud IAM, Cloud Functions et Pub/Sub.",
+      "summary": "Skill Badge Google Cloud : environnements applicatifs, Cloud Storage, Cloud IAM, Cloud Functions et Pub/Sub.",
       "skills": [
         "Google Cloud",
         "App Dev Environment",
@@ -176,7 +181,6 @@
         "Pub/Sub"
       ],
       "proofUrl": "https://www.credly.com/badges/5f08a274-437f-4f8f-84c5-148ead494840",
-      "proofLabel": "Badge Credly vérifié",
       "aiPrompt": "Quelles compétences Google Cloud couvre le Skill Badge Set Up an App Dev Environment on Google Cloud ?",
       "badgeImage": "assets/badges/google-app-dev-env.png",
       "localBadgeJson": "assets/badges/google-app-dev-env.json"
@@ -186,10 +190,10 @@
       "title": "Engineer AI Agents with Agent Development Kit (ADK)",
       "platform": "Google Skills",
       "domain": "Agents IA & MCP",
-      "credentialType": "Skill Badge",
+      "family": "Badge",
       "date": "2026-11-22",
       "highlight": true,
-      "summary": "Skill Badge pratique validant la conception et le développement d'agents IA structurés avec Google Agent Development Kit (ADK).",
+      "summary": "Skill Badge Google Cloud : conception et développement d'agents IA structurés avec Google Agent Development Kit (ADK).",
       "skills": [
         "Google ADK",
         "Architecture d'agents",
@@ -197,7 +201,6 @@
         "Orchestration"
       ],
       "proofUrl": "https://www.credly.com/badges/6d609e04-de6a-43cc-abbd-33f0adb8d6d2",
-      "proofLabel": "Badge Credly vérifié",
       "aiPrompt": "Comment la compétence Google ADK complète-t-elle l'expérience n8n de Patrice Vayne ?",
       "badgeImage": "assets/badges/google-adk-design.png",
       "localBadgeJson": "assets/badges/google-adk-design.json"
@@ -207,10 +210,10 @@
       "title": "Use Agent Skills with Multi-Agent Systems",
       "platform": "Google Skills",
       "domain": "Agents IA & MCP",
-      "credentialType": "Skill Badge",
+      "family": "Badge",
       "date": "2026-11-21",
       "highlight": false,
-      "summary": "Skill Badge validant la structuration de compétences réutilisables (Agent Skills) et la délégation spécialisée dans des systèmes multi-agents.",
+      "summary": "Skill Badge Google Skills : structuration de compétences réutilisables (Agent Skills) et délégation spécialisée dans des systèmes multi-agents.",
       "skills": [
         "Multi-agents",
         "Agent Skills",
@@ -218,27 +221,25 @@
         "Contexte modulaire"
       ],
       "proofUrl": "https://www.skills.google/public_profiles/c6beb34e-b93d-4e3a-9849-5f6c573371f0/badges/29822138",
-      "proofLabel": "Badge Google Skills vérifié",
       "aiPrompt": "En quoi consistent les compétences d'agent dans les architectures multi-agents ?",
       "badgeImage": "assets/badges/google-agent-skills-multi.png"
     },
     {
       "id": "google-gemini-enterprise",
-      "title": "Create Your First Gemini Enterprise Application",
+      "title": "Create Your First Gemini Application",
       "platform": "Google Skills",
       "domain": "IA Générative",
-      "credentialType": "Skill Badge",
+      "family": "Badge",
       "date": "2026-11-11",
       "highlight": false,
-      "summary": "Skill Badge validant le déploiement d'une application d'entreprise connectée à Gemini avec ancrage documentaire et cas d'usage métier.",
+      "summary": "Skill Badge Google Cloud : agents de recherche approfondie, idéation multi-agents et NotebookLM pour l'analyse ciblée.",
       "skills": [
-        "Gemini Enterprise",
-        "Déploiement IA",
-        "Adoption B2B"
+        "AI Agents",
+        "Gemini",
+        "NotebookLM"
       ],
       "proofUrl": "https://www.credly.com/badges/070b9b7a-eae0-4cd9-8f52-6489cf300e02",
-      "proofLabel": "Badge Credly vérifié",
-      "aiPrompt": "Quelles compétences valide le Skill Badge Create Your First Gemini Enterprise Application ?",
+      "aiPrompt": "Quelles compétences couvre le Skill Badge Create Your First Gemini Application ?",
       "badgeImage": "assets/badges/google-gemini-enterprise.png",
       "localBadgeJson": "assets/badges/google-gemini-enterprise.json"
     },
@@ -247,18 +248,17 @@
       "title": "Implement Cloud Collaboration and Productivity Workflows",
       "platform": "Google Skills",
       "domain": "Cloud & Productivité",
-      "credentialType": "Skill Badge",
+      "family": "Badge",
       "date": "2026-11-11",
       "highlight": false,
-      "summary": "Skill Badge Google Cloud validant l'optimisation des flux collaboratifs cloud et l'intégration des outils de productivité numérique en entreprise.",
+      "summary": "Skill Badge Google Cloud : flux collaboratifs cloud et intégration des outils de productivité numérique en entreprise.",
       "skills": [
         "Cloud Collaboration",
         "Productivité SaaS",
         "Adoption numérique"
       ],
       "proofUrl": "https://www.credly.com/badges/d6a6c431-d347-400b-a4e8-8c494d7bcc1c",
-      "proofLabel": "Badge Credly vérifié",
-      "aiPrompt": "Quelles compétences valide le Skill Badge Implement Cloud Collaboration and Productivity Workflows ?",
+      "aiPrompt": "Quelles compétences couvre le Skill Badge Implement Cloud Collaboration and Productivity Workflows ?",
       "badgeImage": "assets/badges/google-cloud-collab.png",
       "localBadgeJson": "assets/badges/google-cloud-collab.json"
     },
@@ -267,10 +267,10 @@
       "title": "Deploy Multi-Agent Architectures",
       "platform": "Google Skills",
       "domain": "Agents IA & MCP",
-      "credentialType": "Skill Badge",
+      "family": "Badge",
       "date": "2026-12-01",
       "highlight": false,
-      "summary": "Skill Badge Google Cloud validant la conception de systèmes multi-agents avec ADK, le protocole Agent-to-Agent (A2A), l'intégration d'outils via MCP et le déploiement sur Agent Engine.",
+      "summary": "Skill Badge Google Cloud : systèmes multi-agents avec ADK, protocole Agent-to-Agent (A2A), outils via MCP et déploiement sur Agent Engine.",
       "skills": [
         "AI Agents",
         "Agent Development Kit",
@@ -278,20 +278,19 @@
         "Model Context Protocol"
       ],
       "proofUrl": "https://www.credly.com/badges/0815930e-e422-433f-99fd-a62dd48f023a",
-      "proofLabel": "Badge Credly vérifié",
-      "aiPrompt": "Quelles compétences valide le Skill Badge Deploy Multi-Agent Architectures ?",
+      "aiPrompt": "Quelles compétences couvre le Skill Badge Deploy Multi-Agent Architectures ?",
       "badgeImage": "assets/badges/google-deploy-multi-agent-architectures.png",
       "localBadgeJson": "assets/badges/google-deploy-multi-agent-architectures.json"
     },
     {
       "id": "google-inspect-rich-documents-with-gemini-multimodality-and-multimodal-",
-      "title": "Inspect Rich Documents with Gemini Multimodality and Multimodal RAG Skill Badge",
+      "title": "Inspect Rich Documents with Gemini Multimodality and Multimodal RAG",
       "platform": "Google Skills",
       "domain": "IA Générative",
-      "credentialType": "Skill Badge",
+      "family": "Badge",
       "date": "2026-12-05",
       "highlight": false,
-      "summary": "Skill Badge Google Cloud (intermédiaire) validé par évaluation pratique : extraction d'informations multimodales (texte, image, vidéo), génération de métadonnées et RAG multimodal avec citations via Gemini sur Vertex AI.",
+      "summary": "Skill Badge Google Cloud (intermédiaire) : extraction d'informations multimodales (texte, image, vidéo), génération de métadonnées et RAG multimodal avec citations via Gemini sur Vertex AI.",
       "skills": [
         "Gemini",
         "Multimodality",
@@ -299,8 +298,7 @@
         "Vertex AI"
       ],
       "proofUrl": "https://www.credly.com/badges/e7fceb8d-258e-41f5-84fc-965f3b3481b7",
-      "proofLabel": "Badge Credly vérifié",
-      "aiPrompt": "Quelles compétences valide le Skill Badge Inspect Rich Documents with Gemini Multimodality and Multimodal RAG ?",
+      "aiPrompt": "Quelles compétences couvre le Skill Badge Inspect Rich Documents with Gemini Multimodality and Multimodal RAG ?",
       "badgeImage": "assets/badges/google-inspect-rich-documents-with-gemini-multimodality-and-multimodal-.png",
       "localBadgeJson": "assets/badges/google-inspect-rich-documents-with-gemini-multimodality-and-multimodal-.json"
     },
@@ -309,18 +307,17 @@
       "title": "Get Started with Codex",
       "platform": "OpenAI Academy",
       "domain": "Agents IA & MCP",
-      "credentialType": "Certificat",
+      "family": "Badge",
       "date": "2026-11-01",
       "highlight": false,
-      "summary": "Certificat OpenAI Academy validant l'usage de Codex sur un dépôt réel : cadrage du contexte, critères de complétion, vérification des modifications et preuves pour revue.",
+      "summary": "Usage de Codex sur un dépôt réel : cadrage du contexte, critères de complétion, vérification des modifications et éléments pour la revue.",
       "skills": [
         "OpenAI Codex",
         "Ingénierie assistée par IA",
-        "Revue & Vérification"
+        "Revue de code"
       ],
       "proofUrl": "https://oaiacademy.credential.net/cd8be075-1ffd-44ff-95fb-d8adccf29030",
-      "proofLabel": "Badge OpenAI vérifié",
-      "aiPrompt": "Que valide le certificat OpenAI Academy Get Started with Codex ?",
+      "aiPrompt": "Que couvre le module OpenAI Academy Get Started with Codex ?",
       "badgeImage": "assets/badges/openai-get-started-codex.png"
     },
     {
@@ -328,10 +325,10 @@
       "title": "Agents and Workflows",
       "platform": "OpenAI Academy",
       "domain": "Agents IA & MCP",
-      "credentialType": "Certificat",
+      "family": "Badge",
       "date": "2026-10-19",
       "highlight": false,
-      "summary": "Certificat OpenAI Academy validant l'orchestration d'agents IA sur des tâches structurées : cadrage de contexte, définition de sorties, garde-fous et amélioration de workflows.",
+      "summary": "Orchestration d'agents IA sur des tâches structurées : cadrage de contexte, définition de sorties, garde-fous et amélioration de workflows.",
       "skills": [
         "Agents IA",
         "Workflows",
@@ -339,9 +336,93 @@
         "Itération"
       ],
       "proofUrl": "https://oaiacademy.credential.net/9b2e26e2-569f-4010-8e55-3f5822a95db8",
-      "proofLabel": "Badge OpenAI vérifié",
-      "aiPrompt": "Que valide le certificat OpenAI Academy Agents and Workflows ?",
+      "aiPrompt": "Que couvre le module OpenAI Academy Agents and Workflows ?",
       "badgeImage": "assets/badges/openai-agents-workflows.png"
+    },
+    {
+      "id": "wcs-analyse-ventes",
+      "title": "Exercice Wild Code School — Analyse des ventes d'une PME",
+      "platform": "Wild Code School",
+      "domain": "Data & Python",
+      "family": "Exercice",
+      "date": "2026-12-05",
+      "highlight": true,
+      "summary": "Analyse des ventes d'une PME avec SQL et Python : chiffre d'affaires, analyse par produit et par région, visualisations exportées en HTML avec pandas et Plotly.",
+      "skills": [
+        "SQL",
+        "Python",
+        "pandas",
+        "Plotly"
+      ],
+      "proofUrl": "https://github.com/ORIORIS-FR/Exercice-Wild-Code-School",
+      "aiPrompt": "Que montre l'exercice Wild Code School d'analyse des ventes réalisé par Patrice Vayne ?"
+    },
+    {
+      "id": "gh-skills-introduction-to-github",
+      "title": "GitHub Skills — Introduction to GitHub",
+      "platform": "GitHub Skills",
+      "domain": "Git & Collaboration",
+      "family": "Exercice",
+      "date": "2026-10-17",
+      "highlight": false,
+      "summary": "Exercice pratique terminé : branches, commits, pull requests et fusion sur un dépôt GitHub.",
+      "skills": [
+        "GitHub",
+        "Branches",
+        "Pull requests"
+      ],
+      "proofUrl": "https://github.com/ORIORIS-FR/skills-introduction-to-github",
+      "aiPrompt": "Quels exercices GitHub Skills Patrice Vayne a-t-il terminés ?"
+    },
+    {
+      "id": "gh-skills-introduction-to-git",
+      "title": "GitHub Skills — Introduction to Git",
+      "platform": "GitHub Skills",
+      "domain": "Git & Collaboration",
+      "family": "Exercice",
+      "date": "2026-10-17",
+      "highlight": false,
+      "summary": "Exercice pratique terminé : commandes Git en ligne de commande, historique, branches et synchronisation avec un dépôt distant.",
+      "skills": [
+        "Git",
+        "Ligne de commande",
+        "Historique"
+      ],
+      "proofUrl": "https://github.com/ORIORIS-FR/skills-introduction-to-git",
+      "aiPrompt": "Quels exercices GitHub Skills Patrice Vayne a-t-il terminés ?"
+    },
+    {
+      "id": "gh-skills-communicate-using-markdown",
+      "title": "GitHub Skills — Communicate using Markdown",
+      "platform": "GitHub Skills",
+      "domain": "Git & Collaboration",
+      "family": "Exercice",
+      "date": "2026-10-13",
+      "highlight": false,
+      "summary": "Exercice pratique terminé : rédaction de documentation en Markdown (titres, listes, liens, images, blocs de code).",
+      "skills": [
+        "Markdown",
+        "Documentation"
+      ],
+      "proofUrl": "https://github.com/ORIORIS-FR/skills-communicate-using-markdown",
+      "aiPrompt": "Quels exercices GitHub Skills Patrice Vayne a-t-il terminés ?"
+    },
+    {
+      "id": "gh-skills-getting-started-with-github-copilot",
+      "title": "GitHub Skills — Getting Started with GitHub Copilot",
+      "platform": "GitHub Skills",
+      "domain": "IA Générative",
+      "family": "Exercice",
+      "date": "2026-10-17",
+      "highlight": false,
+      "summary": "Exercice pratique terminé : utilisation de GitHub Copilot dans l'éditeur pour écrire, expliquer et compléter du code Python.",
+      "skills": [
+        "GitHub Copilot",
+        "Python",
+        "Codespaces"
+      ],
+      "proofUrl": "https://github.com/ORIORIS-FR/skills-getting-started-with-github-copilot",
+      "aiPrompt": "Quels exercices GitHub Skills Patrice Vayne a-t-il terminés ?"
     }
   ]
 }

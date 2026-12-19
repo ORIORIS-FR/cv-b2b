@@ -41,7 +41,7 @@
         google_skills: { label: 'Profil Google Skills', href: 'https://www.skills.google/public_profiles/c6beb34e-b93d-4e3a-9849-5f6c573371f0', event: 'click_preuves', internal: false },
         n8n_wallet: { label: 'n8n Accredible Wallet', href: 'https://badges.n8n.io/profile/orioris/wallet', event: 'click_preuves', internal: false },
         openai_wallet: { label: 'OpenAI Academy Wallet', href: 'https://oaiacademy.credential.net/profile/patricevayne231834/wallet', event: 'click_preuves', internal: false },
-        credly: { label: 'Profil Credly vérifié', href: 'https://www.credly.com/users/patrice-vayne/badges/credly', event: 'click_preuves', internal: false }
+        credly: { label: 'Profil Credly', href: 'https://www.credly.com/users/patrice-vayne/badges/credly', event: 'click_preuves', internal: false }
     });
 
     const VIEW_CHAT_SUGGESTIONS = Object.freeze({
@@ -52,9 +52,9 @@
             { label: 'Sous le capot du Hub', prompt: 'Comment fonctionne cet assistant IA et quelles sources vérifiées utilise-t-il ?' }
         ],
         badges: [
-            { label: 'Certifications principales', prompt: 'Quelles sont les certifications et badges vérifiables obtenus par Patrice Vayne ?' },
-            { label: 'Compétences IA & Agents', prompt: 'Quelles compétences IA, automatisation et multi-agents sont attestées par les badges ?' },
-            { label: 'Vérifier les preuves', prompt: 'Où et comment vérifier publiquement les certificats et badges de Patrice Vayne ?' }
+            { label: 'Formations principales', prompt: 'Quels badges et parcours de formation en ligne Patrice Vayne a-t-il obtenus ?' },
+            { label: 'Compétences IA & Agents', prompt: 'Quelles compétences IA, automatisation et multi-agents couvrent ces formations ?' },
+            { label: 'Exercices pratiques', prompt: 'Quels exercices pratiques (GitHub Skills, Wild Code School) Patrice Vayne a-t-il réalisés ?' }
         ],
         workflows: [
             { label: 'Architecture des workflows', prompt: 'Quels types de workflows n8n Patrice Vayne conçoit-il et quels problèmes résolvent-ils ?' },
@@ -73,18 +73,26 @@
         ]
     });
 
-    const PLATFORM_ORDER = ['Tous', 'n8n Academy', 'Google Skills', 'OpenAI Academy', 'GitHub Skills', 'Microsoft Learn'];
-    const CREDENTIAL_TYPE_ORDER = ['Tous', 'Parcours certifiant', 'Certificat', 'Skill Badge', 'Badge', 'Lab', 'Exercice pratique', 'Module'];
+    const PLATFORM_ORDER = ['Tous', 'n8n Academy', 'Google Skills', 'OpenAI Academy', 'GitHub Skills', 'Wild Code School'];
 
-    const CREDENTIAL_TYPE_CLASS = Object.freeze({
-        'Parcours certifiant': 'cred-type--parcours',
-        'Certificat': 'cred-type--certificat',
-        'Skill Badge': 'cred-type--badge',
-        'Badge': 'cred-type--badge',
-        'Lab': 'cred-type--lab',
-        'Exercice pratique': 'cred-type--exercice',
-        'Module': 'cred-type--module'
+    // Les 3 familles du catalogue (champ "family" de data/badges.json).
+    const FAMILY_ORDER = ['Tous', 'Badge', 'Parcours certifiant', 'Exercice'];
+    const FAMILY_LABELS = Object.freeze({
+        'Tous': 'Tous',
+        'Badge': 'Badges',
+        'Parcours certifiant': 'Parcours certifiants',
+        'Exercice': 'Exercices'
     });
+    const FAMILY_CLASS = Object.freeze({
+        'Badge': 'cred-type--badge',
+        'Parcours certifiant': 'cred-type--parcours',
+        'Exercice': 'cred-type--exercice'
+    });
+
+    function getItemFamily(item) {
+        const family = item && (item.family || item.credentialType);
+        return FAMILY_CLASS[family] ? family : 'Badge';
+    }
 
     const urlParams = new URLSearchParams(window.location.search);
     const cleanCampaignValue = (value) => (value || '').trim().slice(0, 80);
@@ -104,7 +112,7 @@
         n8nDemoPromise: null,
         badgeFilters: {
             platform: 'Tous',
-            credentialType: 'Tous'
+            family: 'Tous'
         },
         bunkerActiveLayer: 'all',
         appsVisibilityFilter: 'all',
@@ -345,8 +353,11 @@
     }
 
     function syncN8nDemoThemes(mode) {
+        if (state.activeView !== 'workflows') return;
         document.querySelectorAll('n8n-demo').forEach((demo) => {
-            demo.setAttribute('theme', mode);
+            if (demo.getAttribute('theme') !== mode) {
+                demo.setAttribute('theme', mode);
+            }
         });
     }
 
@@ -558,9 +569,9 @@
 
         if (view === 'badges' && state.data.badges) {
             const exists = (state.data.badges.items || []).some((item) => item.id === itemId);
-            if (exists && (state.badgeFilters.platform !== 'Tous' || state.badgeFilters.credentialType !== 'Tous')) {
+            if (exists && (state.badgeFilters.platform !== 'Tous' || state.badgeFilters.family !== 'Tous')) {
                 state.badgeFilters.platform = 'Tous';
-                state.badgeFilters.credentialType = 'Tous';
+                state.badgeFilters.family = 'Tous';
                 renderBadgesView();
             }
         }
@@ -624,8 +635,10 @@
         renderChatSuggestions(view);
 
         if (view === 'workflows') {
-            ensureN8nDemoLoaded().then(() => {
-                syncN8nDemoThemes(state.colorMode);
+            ensureN8nDemoLoaded().then((res) => {
+                if (res && res.loaded) {
+                    mountVisibleN8nDemos();
+                }
             });
         }
 
@@ -668,6 +681,41 @@
     /* =========================================================================
        5. LAZY LOADING OF <n8n-demo>
        ========================================================================= */
+
+    const workflowSlotPayloads = new WeakMap();
+
+    function mountN8nSlot(slot) {
+        if (state.activeView !== 'workflows' || state.n8nDemoStatus !== 'ready') return;
+        if (slot.dataset.jsonError === 'true' || slot.dataset.demoMounted === 'true') return;
+        const payload = workflowSlotPayloads.get(slot);
+        if (!payload) return;
+
+        payload.statusNote.textContent = '';
+        slot.classList.remove('is-loading', 'is-fallback');
+        slot.classList.add('is-ready');
+
+        const demoEl = document.createElement('n8n-demo');
+        demoEl.setAttribute('frame', 'true');
+        demoEl.setAttribute('collapseformobile', 'false');
+        demoEl.setAttribute('clicktointeract', 'true');
+        demoEl.setAttribute('theme', state.colorMode);
+        demoEl.setAttribute('workflow', payload.serialized);
+
+        clearEl(payload.demoMount);
+        payload.demoMount.appendChild(demoEl);
+        slot.dataset.demoMounted = 'true';
+    }
+
+    function mountVisibleN8nDemos() {
+        if (state.activeView !== 'workflows' || state.n8nDemoStatus !== 'ready') return;
+        window.requestAnimationFrame(() => {
+            if (state.activeView !== 'workflows' || state.n8nDemoStatus !== 'ready') return;
+            document.querySelectorAll('.n8n-demo-slot').forEach((slot) => {
+                mountN8nSlot(slot);
+            });
+            syncN8nDemoThemes(state.colorMode);
+        });
+    }
 
     function loadScript(src, { isModule = false, timeoutMs = 8000 } = {}) {
         return new Promise((resolve, reject) => {
@@ -735,11 +783,7 @@
                     ]);
                 }
                 state.n8nDemoStatus = 'ready';
-                document.querySelectorAll('.n8n-demo-slot').forEach((slot) => {
-                    if (slot.dataset.jsonError === 'true') return;
-                    slot.classList.remove('is-loading', 'is-fallback');
-                    slot.classList.add('is-ready');
-                });
+                mountVisibleN8nDemos();
                 return { loaded: true };
             } catch (err) {
                 state.n8nDemoStatus = 'error';
@@ -800,10 +844,7 @@
         const wrapper = el('div', { className: 'n8n-preview-wrapper' });
         const slot = el('div', { className: 'n8n-demo-slot is-loading' });
 
-        if (state.n8nDemoStatus === 'ready') {
-            slot.classList.remove('is-loading');
-            slot.classList.add('is-ready');
-        } else if (state.n8nDemoStatus === 'error') {
+        if (state.n8nDemoStatus === 'error') {
             slot.classList.remove('is-loading');
             slot.classList.add('is-fallback');
         }
@@ -828,43 +869,30 @@
         wrapper.appendChild(jsonDetails);
 
         const loadPromise = fetchWorkflowJson(item.jsonPath);
-        const componentPromise = (state.activeView === 'workflows' || state.activeView === 'sous-le-capot')
-            ? ensureN8nDemoLoaded()
-            : Promise.resolve({ loaded: false });
 
         loadPromise.then((wf) => {
             const serialized = JSON.stringify(wf);
             jsonCode.textContent = JSON.stringify(wf, null, 2);
+            workflowSlotPayloads.set(slot, { serialized, demoMount, statusNote });
 
-            const demoEl = document.createElement('n8n-demo');
-            demoEl.setAttribute('frame', 'true');
-            demoEl.setAttribute('clicktointeract', 'true');
-            demoEl.setAttribute('theme', state.colorMode);
-            demoEl.setAttribute('workflow', serialized);
-            clearEl(demoMount);
-            demoMount.appendChild(demoEl);
-
-            if (state.n8nDemoStatus === 'ready') {
-                statusNote.textContent = '';
-                slot.classList.remove('is-loading', 'is-fallback');
-                slot.classList.add('is-ready');
-            } else if (state.n8nDemoStatus === 'error') {
+            if (state.n8nDemoStatus === 'error') {
                 statusNote.textContent = 'Aperçu interactif <n8n-demo> indisponible (CDN hors-ligne ou bloqué) — schéma et JSON accessibles ci-dessous.';
                 slot.classList.remove('is-loading', 'is-ready');
                 slot.classList.add('is-fallback');
+                return;
             }
 
-            componentPromise.then((res) => {
-                if (res.loaded || state.n8nDemoStatus === 'ready') {
-                    statusNote.textContent = '';
-                    slot.classList.remove('is-loading', 'is-fallback');
-                    slot.classList.add('is-ready');
-                } else if (state.n8nDemoStatus === 'error') {
-                    statusNote.textContent = 'Aperçu interactif <n8n-demo> indisponible (CDN hors-ligne ou bloqué) — schéma et JSON accessibles ci-dessous.';
-                    slot.classList.remove('is-loading', 'is-ready');
-                    slot.classList.add('is-fallback');
+            if (state.activeView === 'workflows') {
+                if (state.n8nDemoStatus === 'ready') {
+                    mountVisibleN8nDemos();
+                } else {
+                    ensureN8nDemoLoaded().then((res) => {
+                        if (res && res.loaded) {
+                            mountVisibleN8nDemos();
+                        }
+                    });
                 }
-            });
+            }
         }).catch((err) => {
             slot.dataset.jsonError = 'true';
             statusNote.textContent = `Impossible de charger le JSON du workflow (${err.message}).`;
@@ -969,14 +997,125 @@
         return header;
     }
 
-    /* --- 7.1 BADGES & PREUVES + PDF ANNEX --- */
+    /* --- 7.1 BADGES, PARCOURS & EXERCICES + PDF ANNEX --- */
+
+    let badgeLightboxLastTrigger = null;
+
+    function closeBadgeLightbox() {
+        const modal = document.getElementById('badge-lightbox');
+        if (!modal || modal.hidden) return;
+        modal.hidden = true;
+        document.body.classList.remove('modal-open');
+        if (badgeLightboxLastTrigger && typeof badgeLightboxLastTrigger.focus === 'function') {
+            badgeLightboxLastTrigger.focus();
+        }
+        badgeLightboxLastTrigger = null;
+    }
+
+    function ensureBadgeLightbox() {
+        let modal = document.getElementById('badge-lightbox');
+        if (modal) return modal;
+
+        const closeBtn = el('button', {
+            className: 'badge-lightbox-close',
+            attrs: { type: 'button', 'aria-label': 'Fermer l\'aperçu du badge', title: 'Fermer (Échap)' },
+            on: { click: closeBadgeLightbox }
+        }, [el('i', { className: 'fas fa-times', attrs: { 'aria-hidden': 'true' } })]);
+
+        const titleEl = el('h3', { id: 'badge-lightbox-title', className: 'badge-lightbox-title' });
+        const metaEl = el('div', { id: 'badge-lightbox-meta', className: 'badge-lightbox-meta' });
+        const imgEl = el('img', {
+            id: 'badge-lightbox-img',
+            className: 'badge-lightbox-img',
+            attrs: { alt: '', decoding: 'async' }
+        });
+        const openRawLink = el('a', {
+            id: 'badge-lightbox-raw',
+            className: 'hub-btn hub-btn-ghost hub-btn-sm',
+            attrs: { href: '#', target: '_blank', rel: 'noopener noreferrer' }
+        }, [
+            el('i', { className: 'fas fa-arrow-up-right-from-square', attrs: { 'aria-hidden': 'true' } }),
+            el('span', { text: 'Ouvrir le PNG seul' })
+        ]);
+        const closeFooterBtn = el('button', {
+            className: 'hub-btn hub-btn-secondary hub-btn-sm',
+            attrs: { type: 'button' },
+            text: 'Fermer',
+            on: { click: closeBadgeLightbox }
+        });
+
+        const dialog = el('div', {
+            className: 'badge-lightbox-dialog',
+            attrs: { role: 'document' }
+        }, [
+            el('div', { className: 'badge-lightbox-head' }, [
+                el('div', { className: 'badge-lightbox-headings' }, [titleEl, metaEl]),
+                closeBtn
+            ]),
+            el('div', { className: 'badge-lightbox-body' }, [imgEl]),
+            el('div', { className: 'badge-lightbox-foot' }, [openRawLink, closeFooterBtn])
+        ]);
+
+        modal = el('div', {
+            id: 'badge-lightbox',
+            className: 'badge-lightbox no-print',
+            attrs: {
+                role: 'dialog',
+                'aria-modal': 'true',
+                'aria-labelledby': 'badge-lightbox-title',
+                hidden: true
+            },
+            on: {
+                click: (event) => {
+                    if (event.target === modal) closeBadgeLightbox();
+                }
+            }
+        }, [dialog]);
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && modal && !modal.hidden) {
+                closeBadgeLightbox();
+            }
+        });
+
+        document.body.appendChild(modal);
+        return modal;
+    }
+
+    function openBadgeLightbox(item, imgSrc, triggerEl = null) {
+        const modal = ensureBadgeLightbox();
+        badgeLightboxLastTrigger = triggerEl || document.activeElement;
+
+        const titleEl = document.getElementById('badge-lightbox-title');
+        const metaEl = document.getElementById('badge-lightbox-meta');
+        const imgEl = document.getElementById('badge-lightbox-img');
+        const rawLink = document.getElementById('badge-lightbox-raw');
+
+        const titleText = item.title || 'Badge';
+        const metaText = [item.platform, item.domain, item.date].filter(Boolean).join(' · ');
+
+        if (titleEl) titleEl.textContent = titleText;
+        if (metaEl) metaEl.textContent = metaText;
+        if (imgEl) {
+            imgEl.src = imgSrc;
+            imgEl.alt = `Visuel ${titleText}`;
+        }
+        if (rawLink) rawLink.setAttribute('href', imgSrc);
+
+        modal.hidden = false;
+        document.body.classList.add('modal-open');
+        const closeBtn = modal.querySelector('.badge-lightbox-close');
+        if (closeBtn) closeBtn.focus();
+
+        trackEvent('click_preuves', { target: item.id || 'badge_png' });
+    }
 
     function renderBadgesView() {
         const root = document.getElementById('badges-root');
         if (!root) return;
 
         if (state.errors.badges) {
-            renderDataErrorBanner(root, 'Badges & Preuves', state.errors.badges);
+            renderDataErrorBanner(root, 'Badges & Formations', state.errors.badges);
             return;
         }
         const data = state.data.badges;
@@ -997,14 +1136,14 @@
         ]);
 
         root.appendChild(createViewHeader(
-            'Badges, Certifications & Preuves vérifiables',
-            'Chaque credential distingue clairement le parcours certifiant, le certificat évalué, le badge plateforme, le lab guidé et le module.',
-            data.updatedAt ? `Catalogue dynamique · Mis à jour le ${data.updatedAt}` : 'Catalogue dynamique vérifiable',
+            'Badges, Parcours & Exercices',
+            'Formations en ligne, parcours certifiants et exercices pratiques classés par plateforme et par famille.',
+            data.updatedAt ? `Catalogue mis à jour le ${data.updatedAt}` : 'Catalogue des formations & exercices',
             annexBtn
         ));
 
         if (profiles.length) {
-            const profilesBar = el('section', { className: 'hub-profiles-bar', attrs: { 'aria-label': 'Profils publics vérifiés' } });
+            const profilesBar = el('section', { className: 'hub-profiles-bar', attrs: { 'aria-label': 'Profils et portefeuilles publics' } });
             profiles.forEach((profile) => {
                 const safeHref = safeExternalUrl(profile.url);
                 const content = [
@@ -1035,11 +1174,8 @@
             if (!orderedPlatforms.includes(p)) orderedPlatforms.push(p);
         });
 
-        const availableTypes = new Set(items.map((item) => item.credentialType).filter(Boolean));
-        const orderedTypes = CREDENTIAL_TYPE_ORDER.filter((t) => t === 'Tous' || availableTypes.has(t));
-        availableTypes.forEach((t) => {
-            if (!orderedTypes.includes(t)) orderedTypes.push(t);
-        });
+        const availableFamilies = new Set(items.map((item) => getItemFamily(item)));
+        const orderedFamilies = FAMILY_ORDER.filter((f) => f === 'Tous' || availableFamilies.has(f));
 
         const filterSection = el('section', { className: 'hub-filters-panel' });
         const countLabel = el('div', { className: 'hub-filter-count' });
@@ -1047,7 +1183,7 @@
 
         const updateGrid = () => {
             const selectedPlatform = state.badgeFilters.platform;
-            const selectedType = state.badgeFilters.credentialType;
+            const selectedFamily = state.badgeFilters.family;
 
             filterSection.querySelectorAll('[data-filter-platform]').forEach((btn) => {
                 const active = btn.dataset.filterPlatform === selectedPlatform;
@@ -1055,27 +1191,28 @@
                 btn.setAttribute('aria-pressed', String(active));
             });
 
-            filterSection.querySelectorAll('[data-filter-type]').forEach((btn) => {
-                const active = btn.dataset.filterType === selectedType;
+            filterSection.querySelectorAll('[data-filter-family]').forEach((btn) => {
+                const active = btn.dataset.filterFamily === selectedFamily;
                 btn.classList.toggle('is-active', active);
                 btn.setAttribute('aria-pressed', String(active));
             });
 
             const filtered = items.filter((item) => {
+                const itemFamily = getItemFamily(item);
                 const matchPlatform = selectedPlatform === 'Tous' || item.platform === selectedPlatform;
-                const matchType = selectedType === 'Tous' || item.credentialType === selectedType;
-                return matchPlatform && matchType;
+                const matchFamily = selectedFamily === 'Tous' || itemFamily === selectedFamily;
+                return matchPlatform && matchFamily;
             });
 
-            countLabel.textContent = selectedPlatform === 'Tous' && selectedType === 'Tous'
-                ? 'Parcours complets & badges de compétences vérifiés'
-                : `Filtre actif : ${[selectedPlatform !== 'Tous' ? selectedPlatform : null, selectedType !== 'Tous' ? selectedType : null].filter(Boolean).join(' · ')}`;
+            countLabel.textContent = selectedPlatform === 'Tous' && selectedFamily === 'Tous'
+                ? 'Tous les badges, parcours certifiants et exercices'
+                : `Filtre actif : ${[selectedPlatform !== 'Tous' ? selectedPlatform : null, selectedFamily !== 'Tous' ? (FAMILY_LABELS[selectedFamily] || selectedFamily) : null].filter(Boolean).join(' · ')}`;
 
             clearEl(grid);
 
             if (!filtered.length) {
                 grid.appendChild(el('div', { className: 'hub-empty-state' }, [
-                    el('p', { text: 'Aucun badge ou certificat ne correspond à cette combinaison de filtres.' }),
+                    el('p', { text: 'Aucune entrée ne correspond à cette combinaison de filtres.' }),
                     el('button', {
                         className: 'hub-btn hub-btn-secondary',
                         attrs: { type: 'button' },
@@ -1083,7 +1220,7 @@
                         on: {
                             click: () => {
                                 state.badgeFilters.platform = 'Tous';
-                                state.badgeFilters.credentialType = 'Tous';
+                                state.badgeFilters.family = 'Tous';
                                 updateGrid();
                             }
                         }
@@ -1093,14 +1230,15 @@
             }
 
             filtered.forEach((item) => {
-                const typeClass = CREDENTIAL_TYPE_CLASS[item.credentialType] || 'cred-type--default';
+                const itemFamily = getItemFamily(item);
+                const familyClass = FAMILY_CLASS[itemFamily] || 'cred-type--default';
                 const card = el('article', {
                     className: `hub-card badge-card${item.highlight ? ' is-highlighted' : ''}`,
                     dataset: { itemId: item.id }
                 });
 
                 const cardTop = el('div', { className: 'hub-card-badges' }, [
-                    el('span', { className: `hub-cred-type ${typeClass}`, text: item.credentialType || 'Preuve' })
+                    el('span', { className: `hub-cred-type ${familyClass}`, text: itemFamily })
                 ]);
                 card.appendChild(cardTop);
 
@@ -1110,17 +1248,28 @@
                 const metaEl = metaLine ? el('div', { className: 'hub-card-meta', text: metaLine }) : null;
 
                 if (badgeImg) {
-                    const thumb = el('img', {
+                    const thumbImg = el('img', {
                         className: 'badge-card-thumb',
                         attrs: {
                             src: badgeImg,
-                            alt: `Badge ${item.title || 'vérifié'}`,
+                            alt: `Visuel ${item.title || 'du badge'}`,
                             loading: 'lazy',
                             decoding: 'async'
                         }
                     });
+                    const thumbBtn = el('button', {
+                        className: 'badge-thumb-btn',
+                        attrs: {
+                            type: 'button',
+                            title: 'Afficher le badge en grand',
+                            'aria-label': `Afficher le visuel de ${item.title || 'ce badge'} en grand`
+                        },
+                        on: {
+                            click: (event) => openBadgeLightbox(item, badgeImg, event.currentTarget)
+                        }
+                    }, [thumbImg]);
                     const headerBody = el('div', { className: 'badge-card-header-body' }, [titleEl, metaEl]);
-                    card.appendChild(el('div', { className: 'badge-card-header' }, [thumb, headerBody]));
+                    card.appendChild(el('div', { className: 'badge-card-header' }, [thumbBtn, headerBody]));
                 } else {
                     card.appendChild(titleEl);
                     if (metaEl) card.appendChild(metaEl);
@@ -1140,20 +1289,52 @@
                 }
 
                 const actions = el('div', { className: 'hub-card-actions' });
-                const proofLink = createExternalLink(item.proofUrl, item.proofLabel || 'Preuve officielle', {
-                    className: 'hub-btn hub-btn-primary',
-                    iconClass: 'fas fa-arrow-up-right-from-square',
-                    trackEventName: 'click_preuves',
-                    trackTarget: item.id || 'badge'
-                });
 
-                if (proofLink) {
-                    actions.appendChild(proofLink);
+                if (badgeImg) {
+                    actions.appendChild(el('button', {
+                        className: 'hub-btn hub-btn-primary',
+                        attrs: { type: 'button' },
+                        on: {
+                            click: (event) => openBadgeLightbox(item, badgeImg, event.currentTarget)
+                        }
+                    }, [
+                        el('i', { className: 'fas fa-magnifying-glass-plus', attrs: { 'aria-hidden': 'true' } }),
+                        el('span', { text: 'Voir le badge' })
+                    ]));
                 } else {
-                    actions.appendChild(el('span', {
-                        className: 'hub-proof-local',
-                        text: item.proofLabel || 'Attestation locale (sans lien externe)'
-                    }, []));
+                    const isGithubUrl = typeof item.proofUrl === 'string' && item.proofUrl.includes('github.com');
+                    const defaultLabel = isGithubUrl ? 'Voir le dépôt GitHub' : 'Ouvrir le lien';
+                    const proofLink = createExternalLink(item.proofUrl, item.proofLabel || defaultLabel, {
+                        className: 'hub-btn hub-btn-primary',
+                        iconClass: isGithubUrl ? 'fab fa-github' : 'fas fa-arrow-up-right-from-square',
+                        trackEventName: isGithubUrl ? 'click_git' : 'click_preuves',
+                        trackTarget: item.id || 'exercice'
+                    });
+
+                    if (proofLink) {
+                        actions.appendChild(proofLink);
+                    } else if (item.proofLabel) {
+                        actions.appendChild(el('span', {
+                            className: 'hub-proof-local',
+                            text: item.proofLabel
+                        }, []));
+                    }
+                }
+
+                const certPdf = safeLocalTextPath(item.certificateFile, 'pdf');
+                if (certPdf) {
+                    actions.appendChild(el('a', {
+                        className: 'hub-btn hub-btn-secondary hub-btn-sm',
+                        attrs: {
+                            href: certPdf,
+                            target: '_blank',
+                            rel: 'noopener noreferrer',
+                            title: 'Ouvrir le certificat PDF local'
+                        }
+                    }, [
+                        el('i', { className: 'fas fa-file-pdf', attrs: { 'aria-hidden': 'true' } }),
+                        el('span', { text: 'Certificat PDF' })
+                    ]));
                 }
 
                 const localJson = safeLocalJsonPath(item.localBadgeJson);
@@ -1164,7 +1345,7 @@
                             href: localJson,
                             target: '_blank',
                             rel: 'noopener noreferrer',
-                            title: 'Consulter la preuve Open Badge JSON locale'
+                            title: 'Consulter les métadonnées Open Badge (JSON)'
                         }
                     }, [
                         el('i', { className: 'fas fa-file-code', attrs: { 'aria-hidden': 'true' } }),
@@ -1196,16 +1377,16 @@
             })))
         ]);
 
-        const typeGroup = el('div', { className: 'hub-filter-group' }, [
-            el('span', { className: 'hub-filter-label', text: 'Nature de preuve :' }),
-            el('div', { className: 'hub-filter-chips' }, orderedTypes.map((credType) => el('button', {
+        const familyGroup = el('div', { className: 'hub-filter-group' }, [
+            el('span', { className: 'hub-filter-label', text: 'Famille :' }),
+            el('div', { className: 'hub-filter-chips' }, orderedFamilies.map((family) => el('button', {
                 className: 'hub-filter-chip',
-                attrs: { type: 'button', 'aria-pressed': String(state.badgeFilters.credentialType === credType) },
-                dataset: { filterType: credType },
-                text: credType,
+                attrs: { type: 'button', 'aria-pressed': String(state.badgeFilters.family === family) },
+                dataset: { filterFamily: family },
+                text: FAMILY_LABELS[family] || family,
                 on: {
                     click: () => {
-                        state.badgeFilters.credentialType = credType;
+                        state.badgeFilters.family = family;
                         updateGrid();
                     }
                 }
@@ -1213,7 +1394,7 @@
         ]);
 
         filterSection.appendChild(platformGroup);
-        filterSection.appendChild(typeGroup);
+        filterSection.appendChild(familyGroup);
         filterSection.appendChild(countLabel);
 
         root.appendChild(filterSection);
@@ -1259,7 +1440,7 @@
             });
 
             const statsBar = el('div', { className: 'annex-stats-bar' }, [
-                el('span', { className: 'annex-stat-pill', text: 'Preuves vérifiables par plateforme' }),
+                el('span', { className: 'annex-stat-pill', text: 'Formations & exercices par plateforme' }),
                 data.updatedAt ? el('span', { className: 'annex-stat-pill', text: `Maj ${data.updatedAt}` }) : null
             ]);
             summaryRoot.appendChild(statsBar);
@@ -1276,8 +1457,9 @@
                 const sorted = [...groupItems].sort((a, b) => Number(Boolean(b.highlight)) - Number(Boolean(a.highlight)));
                 const visible = sorted.slice(0, 8);
                 visible.forEach((item) => {
+                    const itemFamily = getItemFamily(item);
                     ul.appendChild(el('li', { className: 'annex-item-row' }, [
-                        el('span', { className: 'annex-item-type', text: `[${item.credentialType || 'Preuve'}] ` }),
+                        el('span', { className: 'annex-item-type', text: `[${itemFamily}] ` }),
                         el('span', { text: item.title || '' }),
                         item.date ? el('span', { className: 'annex-item-date', text: ` (${item.date})` }) : null
                     ]));

@@ -36,93 +36,121 @@ Ouvrez ensuite `http://localhost:8080` et testez :
 2. Le basculement Clair / Sombre (y compris sur les composants `<n8n-demo>`).
 3. L'aperçu d'impression **PDF CV** et **PDF Badges + QR**.
 
+> **Astuce cache navigateur / Service Worker (`sw.js`)** : si vous modifiez `index.html`, `assets/app.js`, `assets/styles.css` ou un visuel, faites un rafraîchissement forcé (**`Ctrl + F5`**) dans le navigateur. Lors d'une mise à jour importante du code front, incrémentez `CACHE_NAME` (ex. `'orioris-cv-v3'`) en ligne 1 de [`sw.js`](../sw.js) pour forcer la mise à jour sur mobile et PWA.
+
 ---
 
-## 2. Ajouter un nouveau badge ou certificat (`data/badges.json`)
+## 1.1 Modifier le titre ou le texte de profil du CV (`index.html`)
 
-Ouvrez [`data/badges.json`](../data/badges.json) et ajoutez un objet dans le tableau `"items"` en respectant **strictement** ces champs :
+Pour garder le CV A4, l'annexe PDF et l'aperçu de partage (LinkedIn / moteurs) cohérents, mettez à jour ces **4 emplacements** dans [`index.html`](../index.html) :
+
+1. **En-tête SEO & réseaux (`<head>`, lignes 6–19)** : `<title>`, `og:title`, `twitter:title` et les 3 balises `description`.
+2. **Données structurées JSON-LD (`<script type="application/ld+json">`, ligne 39)** : champ `"jobTitle"`.
+3. **En-tête et profil du CV A4 (`<main class="cv-main">`, lignes 251–257)** :
+   - `.cv-role` : titre principal en orange.
+   - `.cv-tagline` : sous-titre de mots-clés en italique.
+   - `.cv-bio` : paragraphe de présentation / recherche d'alternance.
+4. **En-tête de l'annexe PDF (`#pdf-annex`, ligne 380)** : `.annex-role`.
+
+> **Attention mise en page A4** : en impression (`@media print`), `#app-container` est verrouillé sur `297mm` avec `overflow: hidden`. Après avoir allongé `.cv-role` ou `.cv-bio`, cliquez toujours sur **PDF CV** pour vérifier que la section **Langues** tout en bas n'est pas coupée.
+
+---
+
+## 2. Gérer l'onglet « Badges, Parcours & Exercices » (`data/badges.json` + `assets/badges/`)
+
+Le catalogue [`data/badges.json`](../data/badges.json) classe toutes les entrées en **3 familles** uniquement (champ `"family"`) :
+
+| Valeur exacte dans `"family"` | Bouton de filtre affiché | Usage et comportement du bouton principal |
+| :--- | :--- | :--- |
+| **`"Badge"`** | **Badges** | Modules et badges de compétences (`n8n Academy`, `Google Skills`, `OpenAI Academy`). Avec `"badgeImage"`, le clic sur la miniature ou sur **Voir le badge** affiche le **PNG en grand** dans une fenêtre modale. |
+| **`"Parcours certifiant"`** | **Parcours certifiants** | Cursus complets regroupant plusieurs modules (ex. `n8n Foundations Pathway`). Affiche le **PNG en grand**, et peut proposer un bouton **Certificat PDF** via `"certificateFile"`. |
+| **`"Exercice"`** | **Exercices** | Exercices pratiques et dépôts de code réalisés (`GitHub Skills`, `Wild Code School`). Sans `"badgeImage"`, le bouton principal affiche **Voir le dépôt GitHub** vers `"proofUrl"`. |
+
+### Cas A — Ajouter un Badge ou un Parcours certifiant (avec visuel PNG)
+
+1. Déposez le visuel dans [`assets/badges/`](../assets/badges/) en **minuscules sans espace** (ex. `mon-nouveau-badge.png`).
+2. Ajoutez l'entrée dans `"items"` de [`data/badges.json`](../data/badges.json) :
 
 ```json
 {
-  "id": "identifiant-unique-en-kebab-case",
-  "title": "Nom exact du certificat, badge ou module",
+  "id": "mon-nouveau-badge",
+  "title": "Titre de la formation ou du badge",
   "platform": "n8n Academy",
   "domain": "Automatisation & Workflows",
-  "credentialType": "Certificat",
-  "date": "2026-12",
+  "family": "Badge",
+  "date": "2026-12-19",
   "highlight": false,
-  "summary": "Résumé factuel en 1 à 2 phrases des compétences validées.",
+  "summary": "Résumé concret en 1 à 2 phrases de ce qui a été pratiqué.",
   "skills": ["Compétence 1", "Compétence 2", "Compétence 3"],
-  "proofUrl": "https://url-publique-verifiable.example",
-  "proofLabel": "Libellé du bouton de preuve",
-  "aiPrompt": "Question envoyée à l'assistant IA quand le visiteur clique sur Questionner l'IA."
+  "proofUrl": "https://lien-original-optionnel.example",
+  "aiPrompt": "Que couvre la formation Titre de la formation ?",
+  "badgeImage": "assets/badges/mon-nouveau-badge.png"
 }
 ```
 
-### Valeurs exactes attendues pour les filtres
+- **Champs optionnels supplémentaires** :
+  - `"certificateFile": "assets/badges/mon-certificat.pdf"` → ajoute un bouton **Certificat PDF** (sans espaces dans le nom du fichier).
+  - `"localBadgeJson": "assets/badges/mon-nouveau-badge.json"` → ajoute un petit bouton **JSON Open Badge** (100 % facultatif : voir encadré ci-dessous).
+- Notez que lorsque `"badgeImage"` est présent, la carte **n'affiche pas** de bouton sortant redondant vers Credly / OpenAI / Accredible (ces portefeuilles sont déjà regroupés en haut de la vue dans `"profiles"`). `"proofUrl"` reste simplement conservé dans le JSON comme référence pour le script `sync-badges.py`.
 
-- **`platform`** : `"n8n Academy"`, `"Google Skills"`, `"OpenAI Academy"`, `"GitHub Skills"`, `"Microsoft Learn"`.
-- **`domain`** : `"Automatisation & Workflows"`, `"Agents IA & MCP"`, `"Cloud & Productivité"`, `"Git & Collaboration"`, `"IA Générative"`.
-- **`credentialType`** (pilote les pastilles visuelles et le filtre « Nature de preuve ») :
-  - `"Parcours certifiant"`
-  - `"Certificat"`
-  - `"Skill Badge"`
-- **Preuve sans lien public externe** (ex. module suivi localement) : mettez `"proofUrl": null` et `"proofLabel": "Attestation locale"`. L'interface affichera automatiquement un texte non cliquable au lieu d'un lien cassé.
-- **Annexe PDF + QR** : pensez à mettre à jour `"updatedAt": "AAAA-MM-JJ"` en haut de `data/badges.json`. L'annexe PDF synthétise les parcours et badges de compétences sans afficher de compteurs quantitatifs.
+### Cas B — Ajouter un Exercice pratique (GitHub Skills, Wild Code School, etc.)
 
-### 2.1 Héberger et mettre à jour les badges en local (`assets/badges/` + `scripts/sync-badges.py`)
+Pour un dépôt d'exercice (sans image de badge), renseignez `"family": "Exercice"` et `"proofUrl"` :
 
-Le hub affiche automatiquement la vignette du badge et un bouton **JSON Open Badge** lorsque des fichiers locaux sont déclarés dans [`data/badges.json`](../data/badges.json) via deux champs optionnels :
+```json
+{
+  "id": "wcs-mon-exercice",
+  "title": "Exercice Wild Code School — Titre de l'exercice",
+  "platform": "Wild Code School",
+  "domain": "Data & Python",
+  "family": "Exercice",
+  "date": "2026-12-19",
+  "highlight": false,
+  "summary": "Ce qui a été réalisé dans le dépôt (langages, outils, livrables).",
+  "skills": ["Python", "SQL"],
+  "proofUrl": "https://github.com/ORIORIS-FR/Nom-Du-Depot",
+  "aiPrompt": "Que montre cet exercice pratique réalisé par Patrice Vayne ?"
+}
+```
 
-- `"badgeImage"` : chemin relatif vers le visuel local (`assets/badges/<id>.png`, `.webp` ou `.jpg`).
-- `"localBadgeJson"` : chemin relatif vers la preuve JSON locale (`assets/badges/<id>.json`).
+Si `"proofUrl"` contient `github.com`, le bouton principal affiche automatiquement l'icône GitHub et le libellé **Voir le dépôt GitHub** (personnalisable via `"proofLabel"` si besoin).
 
-#### Quels formats télécharger selon la plateforme ?
+### Valeurs courantes pour `"platform"`
 
-| Plateforme | Formats à télécharger | Où cliquer |
-| :--- | :--- | :--- |
-| **Accredible** *(n8n Academy, OpenAI Academy une fois un parcours complet validé)* | **`PNG — Open Badge 3.0`** + **`JSON — Open Badge 3.0`** | Menu *Download badge as* (inutile de prendre *PNG Open Badge 2.0*, *PDF* ou *W3C Verified Credential* en doublon) |
-| **Credly** *(Google Cloud Skill Badges uniquement — hors Completion Badges)* | Automatique via script *(recommandé)* ou **`Download Badge`** (PNG) | Recommandé : exécuter `python scripts/sync-badges.py`. Manuel : *Share your badge → Publish → Download Badge* |
+- Ordre des filtres configuré dans `PLATFORM_ORDER` ([`assets/app.js`](../assets/app.js)) : `"n8n Academy"`, `"Google Skills"`, `"OpenAI Academy"`, `"GitHub Skills"`, `"Wild Code School"`. Toute nouvelle plateforme ajoutée dans `data/badges.json` apparaît automatiquement à la suite dans la barre de filtres.
 
-#### Où déposer les fichiers et comment les nommer ?
+### À quoi sert le bouton `JSON Open Badge` (et pourquoi il n'est pas partout) ?
 
-Déposez les fichiers dans [`assets/badges/`](../assets/badges/) en utilisant l'`id` de l'entrée dans `data/badges.json` :
+- Le standard **Open Badge 3.0** (utilisé par Accredible pour n8n Academy, et sous forme d'API publique par Credly pour Google Cloud) fournit un fichier `.json` destiné aux **machines et plateformes RH/LMS** : il contient l'identifiant de l'émetteur, les critères du badge, la date d'émission et, pour Open Badge 3.0, une signature cryptographique (`DataIntegrityProof`).
+- En revanche, un module individuel **OpenAI Academy**, un badge **Google Skills** non publié sur Credly ou un **exercice GitHub** ne délivre pas de fichier Open Badge JSON.
+- C'est pourquoi `"localBadgeJson"` est **totalement facultatif** : s'il est présent, un bouton discret `JSON Open Badge` s'affiche à côté de `Voir le badge` ; s'il est absent, rien ne manque et l'affichage reste parfaitement homogène.
 
-- Parcours & certificats **n8n Academy** déjà déclarés :
-  - `n8n-foundations.png` & `n8n-foundations.json`
-  - `n8n-103.png` & `n8n-103.json`
-  - `n8n-102.png` & `n8n-102.json`
-  - `n8n-101.png` & `n8n-101.json`
-  - `n8n-qs101.png` & `n8n-qs101.json`
-- Certificats **OpenAI Academy** déjà déclarés (remplacez les aperçus PNG actuels par les exports `PNG Open Badge 3.0` + `JSON Open Badge 3.0` si vous les récupérez depuis votre wallet) :
-  - `openai-get-started-codex.png` & `openai-get-started-codex.json`
-  - `openai-agents-workflows.png` & `openai-agents-workflows.json`
-- **Google Skills hors Credly** : si un Skill Badge Google Skills n'est pas encore publié sur Credly (ex. `google-agent-skills-multi`), enregistrez simplement son visuel dans `assets/badges/<id>.png` et déclarez `"badgeImage": "assets/badges/<id>.png"` dans `data/badges.json`.
+### Pourquoi un visuel PNG ajouté dans `assets/badges/` peut ne pas s'afficher ? (Checklist dépannage)
 
-> **Note** : si vous déposez un `.json` Open Badge 3.0 Accredible avec son nom d'origine, [`scripts/sync-badges.py`](../scripts/sync-badges.py) sait aussi le rapprocher par URL ou par titre, nettoyer les éventuels champs privés et mettre à jour `data/badges.json`.
+Si vous ajoutez une image et qu'elle n'apparaît pas, vérifiez ces **4 points** :
 
-#### Procédure complète de mise à jour locale
+1. **Pas d'espaces ni de caractères spéciaux dans le nom du fichier** :
+   - Le filtre de sécurité `safeLocalTextPath()` dans [`assets/app.js`](../assets/app.js) n'autorise que `a-z`, `A-Z`, `0-9`, `_`, `.`, `-` et `/`. Un fichier nommé `mon badge (1).png` sera ignoré par sécurité → renommez-le `mon-badge.png`.
+2. **Même casse exacte (minuscules) entre le fichier et `data/badges.json`** :
+   - Sous Windows, `n8n-QS101.png` et `n8n-qs101.png` semblent identiques, mais **GitHub Pages tourne sous Linux** où la casse est stricte (`n8n-qs101.png` renvoie `404` si le fichier s'appelle `n8n-QS101.png`). Nommez toujours vos fichiers tout en minuscules.
+3. **Champ `"badgeImage"` bien présent dans `data/badges.json`** :
+   - Si le fichier porte le même nom que l'`"id"` de l'entrée (ex. `id: "n8n-101"` et fichier `assets/badges/n8n-101.png`), lancez `python scripts/sync-badges.py --local-only` pour qu'il remplisse `"badgeImage"` automatiquement.
+   - Si le fichier porte un nom différent de l'`"id"` (ex. `id: "n8n-foundations"` mais fichier `n8n-foundations-pathway.png`), vérifiez que `"badgeImage": "assets/badges/n8n-foundations-pathway.png"` figure bien sur l'entrée dans `data/badges.json`.
+4. **Serveur HTTP local (pas `file://`) et publication Git** :
+   - En local, testez via `python -m http.server 8080` (`http://localhost:8080/#badges`) + **`Ctrl + F5`**.
+   - En ligne sur `cv.orioris.com`, n'oubliez pas de faire `git add assets/badges data/badges.json`, `git commit` et `git push` (puis patientez ~30 secondes que GitHub Pages déploie).
 
-1. **Synchroniser Credly et lier les fichiers locaux** :
-   ```bash
-   # Récupère les nouveaux Skill Badges Credly (PNG + JSON nettoyé) + scanne assets/badges/
-   python scripts/sync-badges.py
+### Synchroniser automatiquement Credly et les fichiers locaux (`scripts/sync-badges.py`)
 
-   # Ou en mode hors-ligne après un dépôt manuel Accredible dans assets/badges/
-   python scripts/sync-badges.py --local-only
-   ```
-   > **Confidentialité** : le script supprime automatiquement toute adresse e-mail ou empreinte privée (`email`, `identityHash`, `salt`) avant publication sur ce dépôt public.
-2. **Tester le rendu localement** :
-   ```bash
-   python -m http.server 8080
-   ```
-   Puis vérifier `#badges` et les boutons `JSON Open Badge` sur `http://localhost:8080`.
-3. **Valider les JSON et publier** :
-   ```bash
-   git add assets/badges data/badges.json
-   git commit -m "chore(badges): mise à jour des badges locaux"
-   git push origin main
-   ```
+```bash
+# Récupère les nouveaux Skill Badges Credly (PNG + JSON nettoyé) + lie les fichiers de assets/badges/
+python scripts/sync-badges.py
+
+# Ou hors-ligne après avoir déposé de nouveaux PNG / JSON dans assets/badges/
+python scripts/sync-badges.py --local-only
+```
+
+> **Confidentialité** : le script conserve la vraie casse des fichiers sur disque, signale les noms contenant des espaces et supprime automatiquement toute adresse e-mail ou empreinte privée (`email`, `identityHash`, `salt`) avant publication.
 
 ---
 
@@ -181,6 +209,7 @@ Déposez les fichiers dans [`assets/badges/`](../assets/badges/) en utilisant l'
      }
      ```
    - Le champ `"steps"` sert d'aperçu schématique automatique si le CDN `<n8n-demo>` est bloqué ou lent à charger.
+   - **Rendu permanent PC & mobile** : dans [`assets/app.js`](../assets/app.js) (`mountN8nSlot` / `mountVisibleN8nDemos`), `<n8n-demo>` est instancié avec `collapseformobile="false"`, `frame="true"` et `clicktointeract="true"`, et uniquement lorsque l'onglet `#workflows` est visible (`.is-ready` appliqué avant `appendChild`), afin d'éviter le bug de canevas vide de `@n8n_io/n8n-demo-component` sur les écrans `≤ 760 px` ou dans un conteneur `display: none`.
 3. **Pour une piste R&D ou un kit externe** :
    - Utilisez `"roadmap"` (pour les évolutions multi-agents) ou `"blueprints"` (pour les dépôts GitHub dédiés).
 

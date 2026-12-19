@@ -1,0 +1,69 @@
+{
+  "@context": [
+    "https://www.w3.org/ns/credentials/v2",
+    "https://purl.imsglobal.org/spec/ob/v3p0/context-3.0.3.json"
+  ],
+  "type": [
+    "VerifiableCredential",
+    "OpenBadgeCredential"
+  ],
+  "id": "https://eu.credential.net/cc3dd04d-d3ad-4448-ac02-c13344eba74f",
+  "name": "n8n Quickstart",
+  "description": "This badge confirms that the holder has completed QS101: n8n Quickstart, a hands-on introductory course on the n8n Academy. The recipient has built working n8n workflows from scratch, including a scheduled API integration, a data processing pipeline, and an AI agent with memory and tools.Quickstart provides introductory exposure to n8n's core concepts. For deeper, production-ready skills, the n8n Foundations program is the recommended next step.",
+  "image": {
+    "id": "https://eu.api.accredible.com/v1/credentials/kcethxly/artifact/badge",
+    "type": "Image"
+  },
+  "issuer": {
+    "type": "Profile",
+    "id": "did:web:eu.api.accredible.com:v1:verifiable_credential:organizations:10009949",
+    "name": "n8n GmbH",
+    "url": "https://n8n.io"
+  },
+  "validFrom": "2026-10-17T00:00:00Z",
+  "credentialSubject": {
+    "type": "AchievementSubject",
+    "identifier": [
+      {
+        "type": "IdentityObject",
+        "identityType": "emailAddress"
+      }
+    ],
+    "achievement": {
+      "id": "https://eu.credential.net/group/90181",
+      "type": "Achievement",
+      "achievementType": "Achievement",
+      "name": "n8n Quickstart",
+      "description": "This badge confirms that the holder has completed QS101: n8n Quickstart, a hands-on introductory course on the n8n Academy. The recipient has built working n8n workflows from scratch, including a scheduled API integration, a data processing pipeline, and an AI agent with memory and tools.Quickstart provides introductory exposure to n8n's core concepts. For deeper, production-ready skills, the n8n Foundations program is the recommended next step.",
+      "criteria": {
+        "narrative": "https://learn.n8n.io/courses/course-v1:n8n+QS101+2026H2/about"
+      },
+      "tag": [
+        "Introduction to workflow automation",
+        "Introduction to the n8n canvas",
+        "Introduction to triggers and scheduling",
+        "Introduction to HTTP requests and APIs",
+        "Introduction to n8n data structure",
+        "Introduction to Data Tables",
+        "Introduction to data transformation (merge, filter, sort, summarize)",
+        "Introduction to error handling",
+        "Introduction to AI agents and memory",
+        "Introduction to building AI agent tools"
+      ]
+    }
+  },
+  "evidence": [
+    {
+      "type": "Evidence",
+      "description": "n8n QS101 Certificate _ n8n.pdf"
+    }
+  ],
+  "proof": {
+    "type": "DataIntegrityProof",
+    "cryptosuite": "eddsa-rdfc-2022",
+    "created": "2026-12-19T13:27:37Z",
+    "verificationMethod": "did:web:eu.api.accredible.com:v1:verifiable_credential:organizations:10009949#15bab5f6-e2db-11f0-b094-0bb5b329fc2e",
+    "proofPurpose": "assertionMethod",
+    "proofValue": "z5KCZdw2spoPhskWB6bYFk4rGyrcwx76oG3w7N9FwCSCMvfsnKy9VY8B5rfsg3VyjWBRxYrSutJDQ8mMGH4U4rWx8"
+  }
+}

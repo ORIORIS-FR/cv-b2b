@@ -1,4 +1,4 @@
-const CACHE_NAME = 'orioris-cv-v1';
+const CACHE_NAME = 'orioris-cv-v2';
 
 const APP_SHELL_URLS = [
     './',

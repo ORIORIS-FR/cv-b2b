@@ -1236,6 +1236,21 @@ button {
     gap: 4px;
 }
 
+.badge-thumb-btn {
+    padding: 0;
+    margin: 0;
+    background: transparent;
+    border: none;
+    cursor: zoom-in;
+    flex-shrink: 0;
+    border-radius: 10px;
+}
+
+.badge-thumb-btn:focus-visible {
+    outline: 2px solid var(--hub-accent);
+    outline-offset: 2px;
+}
+
 .badge-card-thumb {
     width: 68px;
     height: 68px;
@@ -1245,6 +1260,120 @@ button {
     border: 1px solid var(--hub-border);
     padding: 4px;
     flex-shrink: 0;
+    display: block;
+    transition: transform 0.16s ease, border-color 0.16s ease;
+}
+
+.badge-thumb-btn:hover .badge-card-thumb {
+    transform: scale(1.05);
+    border-color: var(--hub-accent);
+}
+
+/* Lightbox d'aperçu grand format des badges PNG */
+body.modal-open {
+    overflow: hidden;
+}
+
+.badge-lightbox[hidden] {
+    display: none !important;
+}
+
+.badge-lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 1600;
+    background: rgba(15, 23, 42, 0.76);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+}
+
+.badge-lightbox-dialog {
+    width: min(560px, 100%);
+    max-height: 90vh;
+    background: var(--hub-surface);
+    color: var(--hub-text);
+    border: 1px solid var(--hub-border-strong);
+    border-radius: 16px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.badge-lightbox-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--hub-border);
+}
+
+.badge-lightbox-headings {
+    min-width: 0;
+}
+
+.badge-lightbox-title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--hub-text);
+}
+
+.badge-lightbox-meta {
+    margin-top: 3px;
+    font-size: 0.78rem;
+    color: var(--hub-text-muted);
+}
+
+.badge-lightbox-close {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    border: 1px solid var(--hub-border);
+    background: var(--hub-surface-alt);
+    color: var(--hub-text);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.badge-lightbox-close:hover {
+    border-color: var(--hub-accent);
+    color: var(--hub-accent);
+}
+
+.badge-lightbox-body {
+    padding: 20px;
+    background: var(--hub-surface-alt);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: auto;
+}
+
+.badge-lightbox-img {
+    max-width: min(440px, 80vw);
+    max-height: 60vh;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 12px;
+}
+
+.badge-lightbox-foot {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 12px 18px;
+    border-top: 1px solid var(--hub-border);
 }
 
 /* Pills & Credential Types */
@@ -1387,6 +1516,11 @@ button {
     border-radius: 10px;
     background: var(--hub-surface-alt);
     padding: 12px;
+}
+
+.n8n-demo-mount {
+    width: 100%;
+    min-width: 0;
 }
 
 .n8n-demo-slot.is-loading .n8n-demo-mount,
@@ -2300,6 +2434,11 @@ body.chat-open .ia-fab-tooltip {
 
     .hub-filter-label {
         min-width: 100%;
+    }
+
+    .n8n-demo-slot {
+        padding: 8px;
+        overflow: hidden;
     }
 
     .chat-widget {

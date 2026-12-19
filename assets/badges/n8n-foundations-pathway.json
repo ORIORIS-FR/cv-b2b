@@ -1,0 +1,74 @@
+{
+  "@context": [
+    "https://www.w3.org/ns/credentials/v2",
+    "https://purl.imsglobal.org/spec/ob/v3p0/context-3.0.3.json"
+  ],
+  "type": [
+    "VerifiableCredential",
+    "OpenBadgeCredential"
+  ],
+  "id": "https://eu.credential.net/920bdc8a-1c99-4f5e-9242-a4ad899b56f0",
+  "name": "n8n Foundations Pathway",
+  "description": "This badge confirms that the holder has completed the n8n Foundations pathway in full, including n8n101: Essentials: Your First Workflows, n8n102: Integrations: APIs and Connected Workflows, and n8n103: In Practice: AI, Testing, and Best Practices. The recipient can design, build, and maintain production-ready workflows in n8n, covering the full lifecycle from first build to AI, testing, error handling, and workflow organization.",
+  "image": {
+    "id": "https://eu.api.accredible.com/v1/credentials/4z3imrmk/artifact/badge",
+    "type": "Image"
+  },
+  "issuer": {
+    "type": "Profile",
+    "id": "did:web:eu.api.accredible.com:v1:verifiable_credential:organizations:10009949",
+    "name": "n8n GmbH",
+    "url": "https://n8n.io"
+  },
+  "validFrom": "2026-11-17T00:00:00Z",
+  "credentialSubject": {
+    "type": "AchievementSubject",
+    "identifier": [
+      {
+        "type": "IdentityObject",
+        "identityType": "emailAddress"
+      }
+    ],
+    "achievement": {
+      "id": "https://eu.credential.net/group/89633",
+      "type": "Achievement",
+      "achievementType": "CertificateOfCompletion",
+      "name": "n8n Foundations Pathway",
+      "description": "This badge confirms that the holder has completed the n8n Foundations pathway in full, including n8n101: Essentials: Your First Workflows, n8n102: Integrations: APIs and Connected Workflows, and n8n103: In Practice: AI, Testing, and Best Practices. The recipient can design, build, and maintain production-ready workflows in n8n, covering the full lifecycle from first build to AI, testing, error handling, and workflow organization.",
+      "criteria": {
+        "narrative": "https://learn.n8n.io"
+      },
+      "tag": [
+        "Workflow automation",
+        "Visual workflow design",
+        "n8n canvas and editor proficiency",
+        "Triggers and scheduling",
+        "n8n expressions",
+        "Data mapping and transformation",
+        "Working with items, JSON, and binary data",
+        "API integration and HTTP requests",
+        "Webhook configuration",
+        "API authentication and credential management",
+        "Conditional logic and branching",
+        "Iteration and pagination",
+        "Sub-workflows",
+        "Code node basics",
+        "n8n Data Tables",
+        "AI workflow design",
+        "AI Agent node configuration",
+        "Workflow testing and debugging",
+        "Error handling and resilient workflows",
+        "Workflow organization and documentation",
+        "Production readiness, publishing, and monitoring"
+      ]
+    }
+  },
+  "proof": {
+    "type": "DataIntegrityProof",
+    "cryptosuite": "eddsa-rdfc-2022",
+    "created": "2026-12-19T13:18:22Z",
+    "verificationMethod": "did:web:eu.api.accredible.com:v1:verifiable_credential:organizations:10009949#15bab5f6-e2db-11f0-b094-0bb5b329fc2e",
+    "proofPurpose": "assertionMethod",
+    "proofValue": "z5bdiyLtuwfFr4932CrLGVhYjRHeLyBbATDWpyjHzkX8koeVUhPC5idZdqYRsguPLTBz9CBK55B79vfQA2FnwTQFN"
+  }
+}
